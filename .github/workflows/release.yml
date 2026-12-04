@@ -5,9 +5,12 @@ name: Release
 # 1.2.3, 1.2, 1 and latest. A prerelease tag such as v1.3.0-rc.1 gets only its own tag.
 # 1.2, 1 and latest move only when this is the highest release in that line, so a fix for an
 # older line (v1.4.1 after v2.0.0) never moves latest back. Last, it creates the GitHub Release.
+# Fork: a push to main also releases, as the next patch version after the highest tag
+# (v0.1.2 after v0.1.1). The run creates that tag with the GitHub Release at the end.
 on:
   push:
     tags: ['v*']
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -22,6 +25,7 @@ jobs:
     outputs:
       version: ${{ steps.tag.outputs.version }}
       tags: ${{ steps.tag.outputs.tags }}
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,7 +33,19 @@ jobs:
       - id: tag
         env:
           TAG: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
+          if test "$REF_TYPE" != tag; then
+            # Fork: a push to main. A commit that already has a release tag keeps it;
+            # otherwise the next patch version, tagged here so the checks below see it.
+            TAG=$(git tag --points-at HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+            if test -z "$TAG"; then
+              last=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+              last=${last:-v0.0.0}; last=${last#v}
+              TAG="v${last%.*}.$(( ${last##*.} + 1 ))"
+              git tag "$TAG"
+            fi
+          fi
           version=${TAG#v}
           # Fork: the tag is the version. The build stamps it into art_frames/__init__.py
           # (the in-app update check compares the two), so a forgotten bump never fails a release.
@@ -50,6 +66,7 @@ jobs:
             echo "The tag $TAG is not vX.Y.Z or vX.Y.Z-label" >&2
             exit 1
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
 
@@ -151,7 +168,7 @@ jobs:
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -eu
@@ -161,4 +178,5 @@ jobs:
           # shellcheck disable=SC2086
           # Fork: a release made by hand on GitHub (which also makes the tag) is kept as it is.
           if gh release view "$TAG" >/dev/null 2>&1; then echo "Release $TAG already exists"; exit 0; fi
-          gh release create "$TAG" --verify-tag --generate-notes --title "Art Frames $VERSION" $flags
+          # --target makes the tag on this commit when the run started from a push to main.
+          gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes --title "Art Frames $VERSION" $flags
