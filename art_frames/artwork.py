@@ -16,6 +16,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from . import i18n
 from .ipc import JPEG_QUALITY
 from .library import SIZE
 from .site import art_day
@@ -48,12 +49,12 @@ def compose(cfg, library, now):
     """The JPEG bytes the TV shows: 3840×2160."""
     art = todays(cfg, library, now)
     if art is None:
-        return placeholder(OFF if not cfg.art.enabled else EMPTY)
+        return placeholder(i18n.text(OFF if not cfg.art.enabled else EMPTY, i18n.default_language()))  # fork: French on the TV
     try:
         _, image, _ = library.presentation(art["id"], mat=cfg.mats != "never")
     except OSError:
         # The stored original is gone too: show the calm frame, not an error on every pass.
-        return placeholder(EMPTY)
+        return placeholder(i18n.text(EMPTY, i18n.default_language()))  # fork: French on the TV
     return image
 
 

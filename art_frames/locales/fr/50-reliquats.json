@@ -1,0 +1,227 @@
+{
+ "exact": {
+  "Add artwork in Art Frames to show it here.": "Ajoute des œuvres dans Art Frames pour les afficher ici.",
+  "Turn on daily artwork in Art Frames to show it here.": "Active l'œuvre du jour dans Art Frames pour l'afficher ici.",
+  "Set by the sensor. It keeps the TV's own light sensor off.": "Réglé par le capteur. Il garde le capteur de lumière de la TV désactivé.",
+  "Hours in each state. Art Frames records each change of state, so the hours are exact. Off (deep standby): did not answer on the network. Usually deep standby; also shown if the TV is unplugged or its address changed.": "Heures dans chaque état. Art Frames enregistre chaque changement d'état : les heures sont donc exactes. Éteinte (veille profonde) : n'a pas répondu sur le réseau. En général la veille profonde ; s'affiche aussi si la TV est débranchée ou si son adresse a changé.",
+  "Information": "Information",
+  "Possible": "Possible",
+  "Tests": "Tests",
+  "Port": "Port",
+  "Source": "Source",
+  "Zoom ·": "Zoom ·",
+  "0 min": "0 min",
+  "No data": "Pas de données",
+  "s schedule decides when a layout shows.": " : son planning décide quand une vue s'affiche.",
+  "Days are mon, tue, wed, thu, fri, sat and sun": "Les jours sont mon, tue, wed, thu, fri, sat et sun",
+  "Invalid layout settings for this TV": "Réglages de vue invalides pour cette TV",
+  "Site entry must be a relative path within the built website": "La page d'entrée doit être un chemin relatif dans le site compilé",
+  "Weekdays must be unique values from 0 (Monday) to 6 (Sunday)": "Les jours doivent être des valeurs uniques de 0 (lundi) à 6 (dimanche)",
+  "Wake confirmed at": "Allumage confirmé à",
+  "Wake ended in TV mode at": "Allumage terminé en mode TV à",
+  "Wake not confirmed at": "Allumage non confirmé à",
+  "after a switch from TV mode": "après un passage depuis le mode TV",
+  ": the TV came on in TV mode and did not switch to Art Mode": " : la TV s'est allumée en mode TV et n'est pas passée en mode Art",
+  "; the TV reached Art Mode at": " ; la TV a atteint le mode Art à",
+  "Art Frames could not send the wake signal on this network.": "Art Frames n'a pas pu envoyer le signal d'allumage sur ce réseau.",
+  "Art Frames does not change the TV until it hears from the sensor again.": "Art Frames ne touche pas à la TV tant que le capteur ne répond pas à nouveau.",
+  "Art Frames holds the brightness until the key works.": "Art Frames garde la luminosité telle quelle jusqu'à ce que la clé fonctionne.",
+  "Art Frames leaves the TV alone in TV mode. To show art, switch the TV to Art Mode. This note clears then.": "Art Frames ne touche pas à la TV en mode TV. Pour afficher des œuvres, passe la TV en mode Art. Cette note disparaîtra alors.",
+  "Art Frames needs the TV's network card address for the wake signal. Find the TV again in TV settings.": "Art Frames a besoin de l'adresse de la carte réseau de la TV pour le signal d'allumage. Retrouve la TV dans ses réglages.",
+  "Art Frames sent the wake signal, but the TV did not turn on in Art Mode.": "Art Frames a envoyé le signal d'allumage, mais la TV ne s'est pas allumée en mode Art.",
+  "Encryption key does not match": "La clé de chiffrement ne correspond pas",
+  "Encryption key needed": "Clé de chiffrement nécessaire",
+  "Enter the api: encryption: key: from the sensor's ESPHome settings.": "Saisis la valeur api: encryption: key: des réglages ESPHome du capteur.",
+  "Enter the key again from the sensor's ESPHome settings.": "Saisis à nouveau la clé depuis les réglages ESPHome du capteur.",
+  "Pair the TV first.": "Appaire d'abord la TV.",
+  "Sensor connected": "Capteur connecté",
+  "Sensor connecting": "Connexion au capteur",
+  "Sensor control already started": "Le contrôle par capteur a déjà démarré",
+  "Sensor control stopped": "Contrôle par capteur arrêté",
+  "Sensor not seen": "Capteur introuvable",
+  "Sensor reconnecting": "Reconnexion au capteur",
+  "The sensor does not use a key": "Le capteur n'utilise pas de clé",
+  "age unknown": "âge inconnu",
+  "away steps start again": "les étapes « absence » recommencent",
+  "someone is back": "quelqu'un est revenu",
+  "A search is already running.": "Une recherche est déjà en cours.",
+  "A Git repository": "Un dépôt Git",
+  "A local folder": "Un dossier local",
+  "The browser": "Le navigateur",
+  "The schedule": "Le planning",
+  "Normal": "Normal",
+  "Origin": "Origine",
+  "in time": "à temps",
+  "size limit": "limite de taille",
+  "settings item": "élément de réglage",
+  "Page data must be a JSON object, such as {\"city\": \"Lisbon\"}.": "Les données de la page doivent être un objet JSON, par exemple {\"city\": \"Sion\"}.",
+  "just now": "à l'instant",
+  "Just now": "À l'instant",
+  "15 minutes": "15 minutes",
+  "Photo de la TV": "Photo de la TV",
+  "Add TV": "Ajouter une TV",
+  "Schedule": "Planning",
+  "Activity": "Activité",
+  "Saved": "Enregistré",
+  "Turn-on time": "Heure d'allumage",
+  "Add turn-on time": "Ajouter une heure d'allumage"
+ },
+ "patterns": [
+  [
+   "{a:n} seconds ago",
+   "il y a {a} secondes"
+  ],
+  [
+   "{a:n} second ago",
+   "il y a {a} seconde"
+  ],
+  [
+   "{a:n} minutes ago",
+   "il y a {a} minutes"
+  ],
+  [
+   "{a:n} minute ago",
+   "il y a {a} minute"
+  ],
+  [
+   "{a:n} hours ago",
+   "il y a {a} heures"
+  ],
+  [
+   "{a:n} hour ago",
+   "il y a {a} heure"
+  ],
+  [
+   "{a:n} days ago",
+   "il y a {a} jours"
+  ],
+  [
+   "{a:n} day ago",
+   "il y a {a} jour"
+  ],
+  [
+   "{a:n} h {b:n} min",
+   "{a} h {b} min"
+  ],
+  [
+   "Art Frames may not read {a}, so no password works. {b}",
+   "Art Frames n'a pas le droit de lire {a} : aucun mot de passe ne fonctionne. {b}"
+  ],
+  [
+   "{a} is damaged",
+   "{a} est endommagé"
+  ],
+  [
+   "If someone comes in after {a}, Art Frames tries again.",
+   "Si quelqu'un entre après {a}, Art Frames réessaie."
+  ],
+  [
+   "{a} came on in TV mode, not Art Mode",
+   "{a} s'est allumée en mode TV, pas en mode Art"
+  ],
+  [
+   "{a} did not wake for someone",
+   "{a} ne s'est pas allumée pour quelqu'un"
+  ],
+  [
+   "stored reading {a}, {b}",
+   "mesure enregistrée {a}, {b}"
+  ],
+  [
+   "fresh reading before a change; Art Frames set {a}",
+   "mesure récente avant un changement ; Art Frames a réglé {a}"
+  ],
+  [
+   "{a}; fresh reading {b}",
+   "{a} ; mesure récente {b}"
+  ],
+  [
+   "{a:n} s old",
+   "datant de {a} s"
+  ],
+  [
+   "{a} not reached",
+   "{a} non atteint"
+  ],
+  [
+   "the TV call failed ({a})",
+   "l'appel à la TV a échoué ({a})"
+  ],
+  [
+   "(power {a})",
+   "(alimentation {a})"
+  ],
+  [
+   "Not used: {a}",
+   "Non utilisée : {a}"
+  ],
+  [
+   "New Art Frames setup code: {a}",
+   "Nouveau code de configuration Art Frames : {a}"
+  ],
+  [
+   "{a} needs a {b} before it can show anything.",
+   "{a} a besoin de {b} avant de pouvoir afficher quoi que ce soit."
+  ],
+  [
+   "{a} needs an {b} before it can show anything.",
+   "{a} a besoin de {b} avant de pouvoir afficher quoi que ce soit."
+  ],
+  [
+   "{a} on {b}",
+   "{a} le {b}"
+  ],
+  [
+   "hours {a}–{b}",
+   "horaires {a}–{b}"
+  ],
+  [
+   "light sensor on",
+   "capteur de lumière activé"
+  ],
+  [
+   "light sensor off",
+   "capteur de lumière désactivé"
+  ],
+  [
+   "Turned on between {a} and {b}",
+   "Activé entre {a} et {b}"
+  ],
+  [
+   "Turned off between {a} and {b}",
+   "Désactivé entre {a} et {b}"
+  ],
+  [
+   "{a}: no data",
+   "{a} : pas de données"
+  ],
+  [
+   "{a:n} problems",
+   "{a} problèmes"
+  ],
+  [
+   "{a:n} problem",
+   "{a} problème"
+  ],
+  [
+   "{a:n} checks OK",
+   "{a} vérifications OK"
+  ],
+  [
+   "{a:n} check OK",
+   "{a} vérification OK"
+  ],
+  [
+   "{a} of {b} checks OK",
+   "{a} vérifications OK sur {b}"
+  ],
+  [
+   "Show on {a}",
+   "Afficher sur {a}"
+  ],
+  [
+   "Show {a} now",
+   "Afficher {a} maintenant"
+  ]
+ ]
+}
