@@ -31,12 +31,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           version=${TAG#v}
-          # The in-app update check compares the release tag with __version__, so they must match.
-          code=$(python3 -c "import ast,sys; t=ast.parse(open('art_frames/__init__.py').read()); print(next(n.value.value for n in t.body if isinstance(n, ast.Assign) and n.targets[0].id == '__version__'))")
-          if test "$version" != "$code"; then
-            echo "The tag $TAG does not match __version__ $code in art_frames/__init__.py" >&2
-            exit 1
-          fi
+          # Fork: the tag is the version. The build stamps it into art_frames/__init__.py
+          # (the in-app update check compares the two), so a forgotten bump never fails a release.
           # The highest vX.Y.Z tag that starts with $1 (for example "v1.2." or "v").
           highest() {
             git tag -l "$1*" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1
@@ -90,6 +86,10 @@ jobs:
     runs-on: ${{ matrix.platform.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Stamp the tag's version into the code
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: sed -i "s/^__version__ = .*/__version__ = \"$VERSION\"/" art_frames/__init__.py && grep __version__ art_frames/__init__.py
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
@@ -159,4 +159,6 @@ jobs:
           flags=""
           if echo "$VERSION" | grep -q -- '-'; then flags="--prerelease"; fi
           # shellcheck disable=SC2086
+          # Fork: a release made by hand on GitHub (which also makes the tag) is kept as it is.
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Release $TAG already exists"; exit 0; fi
           gh release create "$TAG" --verify-tag --generate-notes --title "Art Frames $VERSION" $flags
