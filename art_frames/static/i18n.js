@@ -59,6 +59,10 @@
       if (p.loose && m.slice(1).some((v) => v.length > 30 || v.trim().split(/\s+/).length > 3 || v.includes('. '))) continue;
       const values = {};
       p.names.forEach((name, i) => { values[name] = lookup(m[i + 1], depth + 1) ?? m[i + 1]; });
+      // A name, a number or a known word only: never a piece of an English sentence.
+      const nameLike = (raw, done) => /\d/.test(raw) || done !== raw
+        || (!/[.!?,]\s*$/.test(raw) && raw.split(/\s+/).filter((w) => /^[a-z]/.test(w)).length <= 1);
+      if (p.loose && !p.names.every((name, i) => nameLike(m[i + 1], values[name]))) continue;
       return p.target.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)(?::n)?\}/g, (all, name) => values[name] ?? all);
     }
     return null;
@@ -71,6 +75,10 @@
     const core = text.trim();
     const fixed = clock24(core);
     let found = lookup(fixed, 0);
+    if (found === null && sentences(fixed).length > 1) {
+      const parts = sentences(fixed).map((part) => lookup(part, 0));
+      if (parts.some((part) => part !== null)) found = parts.map((part, i) => part ?? sentences(fixed)[i]).join(' ');
+    }
     if (found === null && fixed !== core) found = fixed;
     return found === null ? text : start + found + end;
   }
@@ -114,8 +122,21 @@
     }
   }
 
+  const sentences = (text) => text.trim().split(/(?<=[.!?])\s+(?=[A-Z«“"ÀÉÈ])/).filter(Boolean);
+
   function start(data) {
     exact = new Map(Object.entries(data.exact || {}).map(([k, v]) => [k.replace(SPACE, ' ').trim(), v]));
+    // Each sentence of a translated description, as the server does.
+    for (const [key, value] of [...exact]) {
+      const ours = sentences(key), theirs = sentences(value);
+      if (ours.length > 1 && ours.length === theirs.length) {
+        ours.forEach((sentence, i) => {
+          if (!exact.has(sentence)) exact.set(sentence, theirs[i]);
+          const rest = ours.slice(i).join(' ');
+          if (!exact.has(rest)) exact.set(rest, theirs.slice(i).join(' '));
+        });
+      }
+    }
     patterns = (data.patterns || []).map(([source, target]) => ({ ...compile(source), target }));
     // Messages that app.js shows with alert() or confirm() go through the same catalog.
     const ask = window.confirm.bind(window);

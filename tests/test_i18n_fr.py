@@ -72,3 +72,11 @@ def test_the_language_switch_never_redirects_off_site(client):
 def test_the_catalog_is_served_for_the_browser(client):
     data = client.get("/i18n/fr.json").get_json()
     assert data["exact"]["Save"] == "Enregistrer"
+
+
+def test_short_patterns_skip_english_sentences_and_sentences_are_split():
+    found = i18n.catalog("fr")
+    assert found.text("Uploads run in the background.") == "Uploads run in the background."
+    assert found.text("Pair Den") == "Appairer Den"
+    assert found.text("Each private iCal link is stored securely with this layout. Remove a calendar to stop "
+                      "including it.").startswith("Chaque lien iCal privé")

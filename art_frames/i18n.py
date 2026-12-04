@@ -120,9 +120,29 @@ def clock24(text):
     return _TIME.sub(lambda m: f"{_hour24(m.group(1), m.group(3)):02d}:{m.group(2) or '00'}", text)
 
 
+def _name_like(raw, translated):
+    """A value a short pattern may take: a number, a known word, or a name such as "Den" or "Living room"."""
+    if re.search(r"\d", raw) or translated != raw:
+        return True
+    words = raw.split()
+    return not raw.rstrip().endswith((".", "!", "?", ",")) and sum(word[:1].islower() for word in words) <= 1
+
+
+def _sentences(text):
+    return [part for part in re.split(r"(?<=[.!?])\s+(?=[A-Z«“\"ÀÉÈ])", text.strip()) if part]
+
+
 class Catalog:
     def __init__(self, data):
         self.exact = {_SPACE.sub(" ", key).strip(): value for key, value in data.get("exact", {}).items()}
+        # A text with several sentences also gives each sentence, when both sides have the same count:
+        # pages often show the first sentence of a description apart from the rest.
+        for key, value in list(self.exact.items()):
+            ours, theirs = _sentences(key), _sentences(value)
+            if len(ours) > 1 and len(ours) == len(theirs):
+                for index, sentence in enumerate(ours):
+                    self.exact.setdefault(sentence, theirs[index])
+                    self.exact.setdefault(" ".join(ours[index:]), " ".join(theirs[index:]))
         self.patterns = []
         for source, target in data.get("patterns", []):
             names, parts, last = [], [], 0
@@ -157,6 +177,10 @@ class Catalog:
             if match:
                 values = {name: (self.lookup(value, depth + 1) or value)
                           for name, value in match.groupdict().items()}
+                # Little fixed text matches any sentence ("Downloads run in the background."): use it only
+                # when a value is a number or a known word.
+                if loose and not all(_name_like(raw, values[name]) for name, raw in match.groupdict().items()):
+                    continue
                 return target.format(**values)
         return None
 
@@ -169,6 +193,10 @@ class Catalog:
         core = text.strip()
         fixed = clock24(core) if timefix else core
         found = self.lookup(fixed)
+        if found is None and len(_sentences(fixed)) > 1:
+            parts = [self.lookup(part) for part in _sentences(fixed)]
+            if any(parts):
+                found = " ".join(part or original for part, original in zip(parts, _sentences(fixed), strict=True))
         if found is None and fixed != core:
             found = fixed
         if found is None:
