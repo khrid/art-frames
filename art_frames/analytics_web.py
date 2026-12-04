@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from flask import redirect, request, url_for
 
-from . import analytics
+from . import analytics, i18n
 
 RANGES = (7, 30, 90)
 LABELS = {"awake": "Art Mode", "playing": "Watching TV", "standby": "Standby",
@@ -25,15 +25,15 @@ MAX_POINTS = 400
 
 
 def day(value):
-    return value.strftime("%b %-d")
+    return i18n.short_day(value)
 
 
 def moment(value):
-    return value.strftime("%b %-d, %-I:%M %p")
+    return f"{i18n.short_day(value)}, {i18n.time_of_day(value.hour, value.minute)}"
 
 
 def hour_label(hour):
-    return f"{hour % 12 or 12} {'AM' if hour < 12 else 'PM'}"
+    return f"{hour % 12 or 12} {'AM' if hour < 12 else 'PM'}" if i18n.twelve_hour() else f"{hour}h"
 
 
 def hours(value):
@@ -156,7 +156,7 @@ def line_chart(report, tz):
             else:
                 bands.append({"from": at, "until": until})
     if zoomed:
-        ticks = [{"x": x(at), "label": datetime.fromtimestamp(at, tz).strftime("%-I:%M %p")} for at in (start, (start + end) / 2, end)]
+        ticks = [{"x": x(at), "label": (lambda t: i18n.time_of_day(t.hour, t.minute))(datetime.fromtimestamp(at, tz))} for at in (start, (start + end) / 2, end)]
     else:
         # Day centers, like the bar chart; today's center can lie past now, so it is clamped to the edge.
         days = report["dates"]

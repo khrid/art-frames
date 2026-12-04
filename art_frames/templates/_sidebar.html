@@ -61,5 +61,6 @@
     {% if not scheduler_ok %}<p class="small">{{ status_dot({'word': 'Scheduler stopped · Restart Art Frames', 'tone': 'failed'}) }}</p>{% endif %}
     {% if update.available %}<p class="small"><a href="{{ url_for('server.server_page', _anchor='updates') }}">Art Frames {{ update.latest | replace('v', '', 1) }} is out</a></p>{% endif %}
     <p class="small">Art Frames {{ version }}{% if demo %} · Demo{% endif %} · <a href="https://github.com/brianmuse/art-frames/tree/main/docs" target="_blank" rel="noopener noreferrer">Docs ↗</a></p>
+    <p class="small language-switch"><a href="{{ url_for('set_language', lang='fr', next=request.full_path) }}" lang="fr">Français</a> · <a href="{{ url_for('set_language', lang='en', next=request.full_path) }}" lang="en">English</a></p>
   </div>
 </aside>

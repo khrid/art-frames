@@ -1,10 +1,14 @@
 import io
+import os
 
 import pytest
 from PIL import Image
 
 from art_frames.config import ConfigStore
 from art_frames.library import Library
+
+# The fork shows French by default; upstream tests read the English interface.
+os.environ.setdefault("ART_FRAMES_LANGUAGE", "en")
 
 
 @pytest.fixture(autouse=True)

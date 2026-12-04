@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
-  REGISTRY: ghcr.io/brianmuse
+  REGISTRY: ghcr.io/${{ github.repository_owner }}  # fork: images go to the fork owner
 jobs:
   version:
     runs-on: ubuntu-24.04

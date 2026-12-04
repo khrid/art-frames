@@ -44,7 +44,7 @@ def test_every_layout_runs_hardened_with_only_its_own_folders():
     for layout in LAYOUTS:
         body = service(f"layout-{layout}")
         assert "<<: *hardening" in body
-        assert f"image: ghcr.io/brianmuse/art-frames-layout-{layout}:${{ART_FRAMES_LAYOUTS_VERSION:-latest}}" in body
+        assert f"image: ghcr.io/khrid/art-frames-layout-{layout}:${{ART_FRAMES_LAYOUTS_VERSION:-latest}}" in body
         mounts = re.findall(r"^      - (\S+)$", body.split("    volumes:\n", 1)[1], re.M)
         assert mounts == [f"layout-{layout}-ipc:/run/dayframe-site",
                           f"layout-{layout}-settings:/site-config:ro",

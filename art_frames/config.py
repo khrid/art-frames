@@ -26,6 +26,8 @@ from pydantic import (
     model_validator,
 )
 
+from . import i18n
+
 
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -124,15 +126,20 @@ def window_label(start, end, days):
 def _twelve_hour(value):
     """ "07:00" as ("7:00", "AM"). A value that is not HH:MM comes back as is, with no AM or PM."""
     if value == "24:00":  # the end of a block at midnight
-        return "12:00", "AM"
+        return ("12:00", "AM") if i18n.twelve_hour() else ("24:00", "")
     if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value or ""):
         return (value or "?"), ""
     hour, minute = minutes(value) // 60, minutes(value) % 60
+    if not i18n.twelve_hour():  # fork: 24-hour times outside English, with no AM or PM
+        return f"{hour:02d}:{minute:02d}", ""
     return f"{hour % 12 or 12}:{minute:02d}", "AM" if hour < 12 else "PM"
 
 
 def short_time(value):
     """ "07:00" as ("7", "AM"), "11:30" as ("11:30", "AM"). For labels that must fit a small block."""
+    if not i18n.twelve_hour() and re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d|24:00", value or ""):
+        hour, minute = (int(part) for part in value.split(":"))
+        return (f"{hour % 24}h" if not minute else f"{hour % 24}h{minute:02d}"), ""
     time, half = _twelve_hour(value)
     return time.removesuffix(":00"), half
 

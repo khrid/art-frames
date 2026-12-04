@@ -26,7 +26,7 @@ from .config import private_write
 
 log = logging.getLogger(__name__)
 
-REPOSITORY = "brianmuse/art-frames"
+REPOSITORY = "khrid/art-frames"  # fork: the in-app update check follows the fork
 RELEASES = f"https://github.com/{REPOSITORY}/releases"
 LATEST_API = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 STATE_FILE = "updates.json"
