@@ -109,7 +109,38 @@
   "No topics added.": "Aucune rubrique ajoutée.",
   "calendar": "agenda",
   "topic": "rubrique",
-  "Downloads run in the background.": "Les téléchargements se font en arrière-plan."
+  "Downloads run in the background.": "Les téléchargements se font en arrière-plan.",
+  "Background": "Fond",
+  "Daily artwork": "Œuvre du jour",
+  "This artwork is no longer in your library. Reload the page.": "Cette œuvre n'est plus dans ta bibliothèque. Recharge la page.",
+  "From the TV": "Depuis la TV",
+  "Your photos in the TV's My Photos. The TV gives a smaller copy, not the original: import the original file instead when you have it. Art Store pictures are not offered.": "Tes photos de « Mes photos » sur la TV. La TV fournit une copie réduite, pas l'original : si tu as le fichier d'origine, importe-le plutôt. Les images de l'Art Store ne sont pas proposées.",
+  "Read the TV's photos": "Lire les photos de la TV",
+  "In your library": "Dans ta bibliothèque",
+  "Import": "Importer",
+  "Photos read from the TV. Import the ones you want below.": "Photos lues sur la TV. Importe celles que tu veux ci-dessous.",
+  "A TV programme is playing. Switch to Art Mode to read its photos.": "Un programme TV est en cours. Passe en mode Art pour lire ses photos.",
+  "The TV is asleep. Turn it on in Art Mode, then try again.": "La TV est en veille. Allume-la en mode Art, puis réessaie.",
+  "The TV did not list its photos. Try again.": "La TV n'a pas listé ses photos. Réessaie.",
+  "Your photo, copied from the TV (thumbnail size)": "Ta photo, copiée depuis la TV (taille miniature)",
+  "Queued: Read the TV's photos": "En file d'attente : Lire les photos de la TV"
  },
- "patterns": []
+ "patterns": [
+  [
+   "Last read {a}",
+   "Dernière lecture {a}"
+  ],
+  [
+   "Queued: {a}",
+   "En file d'attente : {a}"
+  ],
+  [
+   "Already queued: {a}",
+   "Déjà en file d'attente : {a}"
+  ],
+  [
+   "Photo {a}",
+   "Photo {a}"
+  ]
+ ]
 }

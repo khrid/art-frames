@@ -23,7 +23,7 @@ from samsungtvws import SamsungTVWS
 from samsungtvws.exceptions import ResponseError
 
 from .names import TV_CLIENT_NAME
-from .tv_artwork import ArtworkReader, BoundedArt, BoundedConnection, thumbnail_jpeg
+from .tv_artwork import ArtworkReader, BoundedArt, BoundedConnection, photo_jpeg, thumbnail_jpeg
 
 logging.getLogger("samsungtvws").setLevel(logging.WARNING)
 
@@ -297,6 +297,34 @@ class Television:
         if not self.token.exists():
             raise ValueError("Pairing was not completed. Press Allow on the TV and try again.")
         self.token.chmod(0o600)
+
+    # Fork: the TV's own photos ("My Photos", category MY-C0002), to import into the library.
+    MY_PHOTOS = "MY-C0002"
+
+    def my_photos(self, limit=48):
+        """Content IDs of the photos in the TV's "My Photos", newest first as the TV lists them."""
+        art = self.artwork_reader()
+        try:
+            items = art.available(self.MY_PHOTOS) or []
+        finally:
+            try:
+                art.close()
+            except Exception:
+                pass
+        ids = [item.get("content_id") for item in items if isinstance(item, dict)]
+        return [value for value in ids if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,200}", value)][:limit]
+
+    def photo(self, content_id):
+        """One photo of the TV as JPEG: the TV gives a thumbnail, not the original file."""
+        art = self.artwork_reader()
+        try:
+            data = art.get_thumbnail(content_id)
+        finally:
+            try:
+                art.close()
+            except Exception:
+                pass
+        return photo_jpeg(data)
 
     def artwork_reader(self):
         return ArtworkReader(host=self.cfg.ip, port=self.cfg.port, name=TV_CLIENT_NAME,

@@ -93,21 +93,24 @@
 {% endif %}
 
 {% set options = manifest.display_settings %}
+{# Fork: a fixed artwork per TV also makes this card a form. #}
+{% set editable = options or artworks %}
 <section class="card settings-panel" id="on-each-tv" aria-labelledby="on-each-tv-title">
-  <div class="card-header"><div class="card-title-row"><h2 class="card-title" id="on-each-tv-title">On each TV</h2>{% if options %}{{ unsaved_tag() }}{% endif %}</div><p class="card-description">The TVs whose schedule shows {{ manifest.name }}{% if options %}, and how it looks on each. A TV that does not show it yet keeps these for later{% endif %}.</p></div>
-  {% if options %}{{ card_notes('on-each-tv', errors.get('on-each-tv')) }}{% endif %}
+  <div class="card-header"><div class="card-title-row"><h2 class="card-title" id="on-each-tv-title">On each TV</h2>{% if editable %}{{ unsaved_tag() }}{% endif %}</div><p class="card-description">The TVs whose schedule shows {{ manifest.name }}{% if editable %}, and how it looks on each. A TV that does not show it yet keeps these for later{% endif %}.</p></div>
+  {% if editable %}{{ card_notes('on-each-tv', errors.get('on-each-tv')) }}{% endif %}
   {% macro tv_rows() %}
   <ul class="tv-use">
   {% for row in usage %}
     <li class="tv-use-row{{ ' muted' if not row.used }}">
-      <div class="tv-use-name"><strong>{{ row.name }}</strong><span class="small">{% if row.custom_site %}Shows a custom website{% elif row.used %}{{ row.places | join(' · ') }}{% else %}Not in its schedule{% endif %}</span>{% if options %}<input type="hidden" name="tvs" value="{{ row.id }}">{% endif %}</div>
+      <div class="tv-use-name"><strong>{{ row.name }}</strong><span class="small">{% if row.custom_site %}Shows a custom website{% elif row.used %}{{ row.places | join(' · ') }}{% else %}Not in its schedule{% endif %}</span>{% if editable %}<input type="hidden" name="tvs" value="{{ row.id }}">{% endif %}</div>
       {% if options %}<div class="tv-use-options">{% for item in options %}<label class="check"{% if item.description %} title="{{ item.description }}"{% endif %}><input type="checkbox" class="switch" name="tv.{{ row.id }}.{{ item.key }}" {% if row['values'].get(item.key) %}checked{% endif %}> {{ item.label }}<span class="sr-only"> on {{ row.name }}</span></label>{% endfor %}</div>{% endif %}
+      {% if artworks %}<div class="tv-use-options"><label>Background<select name="tv.{{ row.id }}.art_id"><option value="">Daily artwork</option>{% for art in artworks %}<option value="{{ art.id }}" {% if row.art_id == art.id %}selected{% endif %}>{{ art.title }}{% if art.artist %} · {{ art.artist }}{% endif %}</option>{% endfor %}</select></label></div>{% endif %}
       <div class="tv-use-action">{% if not row.custom_site %}{% if row.used %}<a class="button ghost sm" href="{{ url_for('tv_schedule', tv=row.id) }}">Schedule ›</a>{% elif many_apps %}<a class="button outline sm" href="{{ url_for('tv_schedule', tv=row.id, _anchor='add-' ~ app_id) }}">Use on {{ row.name }}…</a>{% endif %}{% endif %}</div>
     </li>
   {% endfor %}
   </ul>
   {% endmacro %}
-  {% if options %}
+  {% if editable %}
   {% call card_form('on-each-tv', url_for('save_app_tv_settings'), manifest.name ~ ' on each TV') %}
     {% set described = options | selectattr('description') | list %}
     {% if described %}<p class="small tv-use-help">{% for item in described %}{{ item.label }}: {{ item.description }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}

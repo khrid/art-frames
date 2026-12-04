@@ -2303,7 +2303,56 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
 
     @app.get("/gallery")
     def gallery():
-        return render_template("gallery.html", artworks=library.all())
+        photos = library.state("tv_photos", {})
+        imported = {art["source_id"] for art in library.all() if art["source"] == "tv"}
+        tv_photos = [{**item, "imported": item["content_id"] in imported} for item in photos.get("photos", [])
+                     if (configs.root / "tv-photos" / f"{item['file']}.jpg").exists()]
+        return render_template("gallery.html", artworks=library.all(), tv_photos=tv_photos,
+                               tv_photos_read=photos.get("read_at", ""))
+
+    # Fork: the TV's own photos ("My Photos"), read as thumbnails, to import into the library.
+    TV_PHOTO_WORDS = {
+        "read": ("Photos read from the TV. Import the ones you want below.", "success"),
+        "unpaired": ("Pair this TV in TV settings first.", "error"),
+        "unknown": ("The TV did not answer. Check that it is on and in Art Mode.", "error"),
+        "watching": ("A TV programme is playing. Switch to Art Mode to read its photos.", "info"),
+        "asleep": ("The TV is asleep. Turn it on in Art Mode, then try again.", "info"),
+        "failed": ("The TV did not list its photos. Try again.", "error"),
+    }
+
+    @app.post("/gallery/tv-photos")
+    def read_tv_photos():
+        ctl = g.screen.controller
+
+        def run():
+            try:
+                return TV_PHOTO_WORDS[ctl.tv_photos()]
+            except Busy:
+                return "Another update is running. Try again in a moment.", "info"
+        return queue("Read the TV's photos", ("tv-photos",), run, "gallery", values={}, anchor="tv-photos")
+
+    def tv_photo(content_id):
+        found = next((item for item in library.state("tv_photos", {}).get("photos", [])
+                      if item["content_id"] == content_id), None)
+        if found is None or not re.fullmatch(r"[0-9a-f]{32}", found["file"]):
+            abort(404)
+        path = configs.root / "tv-photos" / f"{found['file']}.jpg"
+        if not path.exists():
+            abort(404)
+        return path
+
+    @app.get("/gallery/tv-photos/<path:content_id>.jpg")
+    def tv_photo_image(content_id):
+        return send_file(tv_photo(content_id), mimetype="image/jpeg")
+
+    @app.post("/gallery/tv-photos/import")
+    def import_tv_photo():
+        content_id = request.form.get("content_id", "")
+
+        def run():
+            library.add(tv_photo(content_id).read_bytes(), title=request.form.get("title", "").strip() or "Photo de la TV",
+                        source="tv", source_id=content_id, rights="Your photo, copied from the TV (thumbnail size)")
+        return operation(run)
 
     @app.post("/upload")
     def upload():
@@ -2438,7 +2487,9 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
             rows.append({"id": item["id"], "name": item["name"], "used": used, "places": places,
                          "custom_site": bool(cfg.site.path), "failed": failed[0][1] if failed else None,
                          "refreshed": bool(fine),
-                         "values": site.display_settings(cfg, screen.library, chosen) or {}})
+                         "values": site.display_settings(cfg, screen.library, chosen) or {},
+                         # Fork: the fixed artwork behind this layout on this TV ("" for the daily artwork).
+                         "art_id": (fixed["id"] if (fixed := site.fixed_art(cfg, screen.library, chosen)) else "")})
         return rows
 
     def app_state(chosen, usage, missing=None):
@@ -2522,6 +2573,8 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
             here=here, preview_revision=revision, options_token=options_fingerprint(chosen.manifest),
             can_show=bool(demo or library.state("tv_status", {}).get("paired")) and not cfg.site.path,
             many_apps=len(available) > 1,
+            artworks=[{"id": item["id"], "title": item["title"] or "Sans titre", "artist": item.get("artist") or ""}
+                      for item in library.all()] if chosen.manifest.artwork else [],
         ), code
 
     @app.get("/layouts/<app_id>")
@@ -2619,6 +2672,14 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
             scopes = {item.scope for item in available}
             for tv in dict.fromkeys(posted):
                 values = {item.key: f"tv.{tv}.{item.key}" in form for item in chosen.manifest.display_settings}
+                # Fork: a fixed artwork behind this layout on this TV, from the library; empty means the daily one.
+                art_id = form.get(f"tv.{tv}.{site.ART_KEY}", "")
+                if art_id:
+                    try:
+                        displays.get(tv).library.get(art_id)
+                    except ValueError:
+                        raise CardError("This artwork is no longer in your library. Reload the page.") from None
+                    values[site.ART_KEY] = art_id
 
                 def update(raw, values=values):
                     # Keep only installed layouts' values, so old layout scopes don't pile up.

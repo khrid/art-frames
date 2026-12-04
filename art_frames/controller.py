@@ -400,6 +400,48 @@ class Controller:
             return "checked"
         return self._exclusive(run)
 
+    def tv_photos(self, limit=24):
+        """Fork: copy the TV's own photos ("My Photos") as thumbnails, to import some into the library.
+
+        Leaves out the images Art Frames uploaded itself. Never wakes the TV. Returns "read",
+        "unpaired", "unknown", "watching", "asleep" or "failed".
+        """
+        def run():
+            cfg = self.configs.load()
+            device = self._device(cfg)
+            tv = self.tv_factory(cfg)
+            status = tv.status()
+            for condition, result in ((not status["paired"], "unpaired"), (not status.get("known"), "unknown"),
+                                      (status["playing"], "watching"), (not status["awake"], "asleep")):
+                if condition:
+                    return result
+            owned = set(self.library.state("owned_images:" + device, []))
+            folder = self.configs.root / "tv-photos"
+            folder.mkdir(exist_ok=True)
+            found = []
+            try:
+                ids = [cid for cid in tv.my_photos() if cid not in owned][:limit]
+            except Exception:
+                return "failed"
+            for content_id in ids:
+                try:
+                    image = tv.photo(content_id)
+                except Exception:
+                    continue  # one unreadable photo does not stop the others
+                name = hashlib.sha256(content_id.encode()).hexdigest()[:32]
+                private_write(folder / f"{name}.jpg", image)
+                found.append({"content_id": content_id, "file": name})
+            for old in folder.glob("*.jpg"):
+                if old.stem not in {item["file"] for item in found}:
+                    old.unlink(missing_ok=True)
+            self.library.set_state("tv_photos", {"device": device, "photos": found,
+                                                  "read_at": datetime.now(ZoneInfo(cfg.timezone)).isoformat()})
+            return "read"
+        result = self._exclusive(run)
+        if result == "busy":
+            raise Busy("Another update is running")
+        return result
+
     def _display_action(self, action):
         """Run an Art Mode display action under the display lock; record the latest reading."""
         def run():

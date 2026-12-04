@@ -82,6 +82,32 @@ def tree_digest(root):
     return _trees[root][1]
 
 
+ART_KEY = "art_id"  # fork: a fixed artwork for one layout on one TV, kept beside its display settings
+
+
+def fixed_art(cfg, library, app=None):
+    """Fork: the library artwork this TV shows behind this layout instead of the daily artwork, or None."""
+    if app is None or app.builtin or cfg.site.path:
+        return None
+    art_id = cfg.app_settings.get(app.scope, {}).get(ART_KEY)
+    if not isinstance(art_id, str) or not art_id:
+        return None
+    try:
+        return library.get(art_id)
+    except ValueError:
+        return None  # removed from the library: back to the daily artwork
+
+
+def layout_art(cfg, library, now, app=None):
+    """The artwork behind a layout: its fixed artwork on this TV, else the day's artwork."""
+    if "art" not in cfg.site.providers:
+        return None
+    fixed = fixed_art(cfg, library, app)
+    if fixed:
+        return fixed
+    return library.choose(art_day(cfg, now), cfg.art.order) if cfg.art.enabled else None
+
+
 def display_settings(cfg, library, app=None):
     """This TV's values for an installed layout's display settings, or None without a layout (an apps.App)."""
     if cfg.site.path or app is None:
@@ -101,11 +127,10 @@ def revision(cfg, library, now, app=None):
     digest = hashlib.sha256(cfg.model_dump_json(exclude={"displays", "app_schedule", "sensor"}).encode())
     digest.update(json.dumps(display_settings(cfg, library, app), sort_keys=True).encode())
     digest.update(tree_digest(site_root(cfg)).encode())
-    if "art" in cfg.site.providers and cfg.art.enabled:
-        art = library.choose(art_day(cfg, now), cfg.art.order)
-        if art:
-            digest.update(art["id"].encode())
-            digest.update(str(library.state("art_revision:" + art["id"], 0)).encode())
+    art = layout_art(cfg, library, now, app)
+    if art:
+        digest.update(art["id"].encode())
+        digest.update(str(library.state("art_revision:" + art["id"], 0)).encode())
     digest.update(str(int(now.timestamp()) // (cfg.site.refresh_minutes * 60)).encode())
     if app is not None:
         digest.update(("app:" + app.id).encode())
@@ -161,15 +186,14 @@ def snapshot(cfg, library, now, *, demo=False, app=None, purpose="scheduled", di
     if values is not None:
         result["display_settings"] = values
     extra = {}
-    if "art" in cfg.site.providers and cfg.art.enabled:
-        art = library.choose(art_day(cfg, now), cfg.art.order)
-        if art:
-            art, image, viewport = library.presentation(art["id"], mat=cfg.mats != "never")
-            result["art"] = {key: art[key] for key in ("title", "artist", "year", "rights", "source_url")}
-            result["art"]["image"] = ART_PATH
-            if viewport:
-                result["art"]["viewport"] = viewport
-            extra[ART_PATH] = ("image/jpeg", image)
+    art = layout_art(cfg, library, now, app)
+    if art:
+        art, image, viewport = library.presentation(art["id"], mat=cfg.mats != "never")
+        result["art"] = {key: art[key] for key in ("title", "artist", "year", "rights", "source_url")}
+        result["art"]["image"] = ART_PATH
+        if viewport:
+            result["art"]["viewport"] = viewport
+        extra[ART_PATH] = ("image/jpeg", image)
     extra[SNAPSHOT_PATH] = ("application/json", json.dumps(result).encode())
     return extra
 

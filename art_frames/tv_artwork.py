@@ -195,6 +195,22 @@ class ArtworkReader(BoundedArt):
         return bytes(data)
 
 
+def photo_jpeg(data):
+    """Fork: a TV photo at the size the TV gives it, checked and saved as JPEG (no downscale)."""
+    if isinstance(data, list):
+        data = data[0] if data else None
+    if not isinstance(data, (bytes, bytearray)) or not 0 < len(data) <= MAX_THUMBNAIL:
+        raise ValueError("Invalid thumbnail")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        with Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as image:
+            if image.width * image.height > 40_000_000:
+                raise ValueError("Invalid thumbnail dimensions")
+            output = io.BytesIO()
+            image.convert("RGB").save(output, "JPEG", quality=95)
+            return output.getvalue()
+
+
 def thumbnail_jpeg(data):
     if not isinstance(data, (bytes, bytearray)) or not 0 < len(data) <= MAX_THUMBNAIL:
         raise ValueError("Invalid thumbnail")
