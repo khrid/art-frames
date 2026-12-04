@@ -12,8 +12,8 @@
 # Art Frames serves plain HTTP on your home network. Do not forward port 8765 from your router.
 # For HTTPS, put a reverse proxy in front (see docs/hosting.md).
 #
-# It also runs three layouts from the art-frames-layouts repository: Morning dashboard, News & weather
-# and Weather. A new TV shows the day's artwork. Choose when each layout shows on the TV's Schedule page,
+# It also runs four layouts from the art-frames-layouts repository: Morning dashboard, News & weather
+# Weather and (fork) Médias for Sonarr and Radarr. A new TV shows the day's artwork. Choose when each layout shows on the TV's Schedule page,
 # and set its city or calendars on its page under Layouts.
 #
 # Your settings, artwork and TV pairings live in the "data" volume. Each layout keeps its settings and
@@ -59,7 +59,7 @@ services:
       ART_FRAMES_LAYOUT_ID: morning
       ART_FRAMES_LAYOUT_CONFIG_ID: morning
       # The other layouts, as "<id>=<settings folder>". Each has a folder in /run/dayframe-layouts/apps.
-      ART_FRAMES_APPS: news=news weather=weather
+      ART_FRAMES_APPS: news=news weather=weather media=media
       ART_FRAMES_SITES_DIR: /run/dayframe-layouts
       ART_FRAMES_APPS_SOCKET_DIR: /run/dayframe-layouts/apps
       ART_FRAMES_LOG_LEVEL: INFO
@@ -72,11 +72,13 @@ services:
       - layout-morning-settings:/data/layout-settings/morning
       - layout-news-settings:/data/layout-settings/news
       - layout-weather-settings:/data/layout-settings/weather
+      - layout-media-settings:/data/layout-settings/media
       - layout-morning-ipc:/run/dayframe-site:ro
       - layout-news-ipc:/run/dayframe-layouts/apps/news:ro
       - layout-weather-ipc:/run/dayframe-layouts/apps/weather:ro
+      - layout-media-ipc:/run/dayframe-layouts/apps/media:ro
     # Start the layouts first: their images set the owner of the new settings volumes.
-    depends_on: [renderer, layout-morning, layout-news, layout-weather]
+    depends_on: [renderer, layout-morning, layout-news, layout-weather, layout-media]
     stop_grace_period: 30s
 
   # Turns a web page into the picture for the TV. No network.
@@ -130,6 +132,19 @@ services:
       - layout-weather-settings:/site-config:ro
       - layout-weather-state:/site-state
 
+  # Fork: Sonarr and Radarr. It contacts only the addresses saved in its settings (often on the home network).
+  layout-media:
+    <<: *hardening
+    image: ghcr.io/khrid/art-frames-layout-media:${ART_FRAMES_LAYOUTS_VERSION:-latest}
+    network_mode: bridge
+    mem_limit: 384m
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    volumes:
+      - layout-media-ipc:/run/dayframe-site
+      - layout-media-settings:/site-config:ro
+      - layout-media-state:/site-state
+
 volumes:
   data:
   render-ipc:
@@ -142,3 +157,6 @@ volumes:
   layout-weather-ipc:
   layout-weather-settings:
   layout-weather-state:
+  layout-media-ipc:
+  layout-media-settings:
+  layout-media-state:

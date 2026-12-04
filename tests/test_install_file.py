@@ -14,7 +14,7 @@ import pytest
 from art_frames import apps
 
 FILE = Path(__file__).parents[1] / "install" / "docker-compose.yml"
-LAYOUTS = ["morning", "news", "weather"]
+LAYOUTS = ["morning", "news", "weather", "media"]
 
 
 def text():
