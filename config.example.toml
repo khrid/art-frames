@@ -19,7 +19,7 @@ grace_minutes = 5 # One event per day, only in this window. No late catch-up wak
 enabled = true
 order = "shuffle" # shuffle or sequential
 change_at = "00:00" # Daily selection boundary; never requests a screen wake.
-sources = ["cleveland", "met", "artic"]
+sources = ["cleveland", "met", "artic", "smk"]
 
 [tv]
 ip = "" # Private LAN address, e.g. 192.168.1.50

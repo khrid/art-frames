@@ -1216,7 +1216,8 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
                 # The tile image URL carries its SHA-256, so its content never changes.
                 "Cache-Control": "private, max-age=86400, immutable" if request.endpoint == "sent_image" and response.status_code == 200 else "no-store",
                 "Content-Security-Policy": "default-src 'self'; style-src 'self'; script-src 'self'; "
-                "img-src 'self' https://images.metmuseum.org https://www.artic.edu https://openaccess-cdn.clevelandart.org; "
+                "img-src 'self' https://images.metmuseum.org https://www.artic.edu https://openaccess-cdn.clevelandart.org "
+                "https://iip.smk.dk https://iip-thumb.smk.dk; "
                 "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
             }
         )
