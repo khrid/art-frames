@@ -37,7 +37,7 @@ services:
   art-frames:
     <<: *hardening
     # To stay on one version, set ART_FRAMES_VERSION (for example 0.1) in a .env file next to this one.
-    image: ghcr.io/brianmuse/art-frames:${ART_FRAMES_VERSION:-latest}
+    image: ghcr.io/khrid/art-frames:${ART_FRAMES_VERSION:-latest}
     init: false # Art Frames handles stop signals itself.
     network_mode: host
     group_add: ["10001"] # The private renderer socket group.
@@ -48,7 +48,8 @@ services:
     environment:
       ART_FRAMES_BIND: 0.0.0.0 # Answer on the home network, not only on this machine.
       ART_FRAMES_PORT: "${ART_FRAMES_PORT:-8765}"
-      TZ: "${TZ:-UTC}"
+      TZ: "${TZ:-Europe/Zurich}"
+      ART_FRAMES_LANGUAGE: "${ART_FRAMES_LANGUAGE:-fr}" # fork: fr or en; each browser can switch in the sidebar
       ART_FRAMES_DATA_DIR: /data
       ART_FRAMES_RENDERER_SOCKET: /run/dayframe-renderer/render.sock
       # The layouts. Each one copies its layout.json next to its socket.
@@ -81,7 +82,7 @@ services:
   # Turns a web page into the picture for the TV. No network.
   renderer:
     <<: *hardening
-    image: ghcr.io/brianmuse/art-frames-renderer-static:${ART_FRAMES_VERSION:-latest}
+    image: ghcr.io/khrid/art-frames-renderer-static:${ART_FRAMES_VERSION:-latest}
     network_mode: none
     mem_limit: 512m
     tmpfs:
@@ -95,7 +96,7 @@ services:
   # To stay on one version, set ART_FRAMES_LAYOUTS_VERSION (for example 0.1) in the .env file.
   layout-morning:
     <<: *hardening
-    image: ghcr.io/brianmuse/art-frames-layout-morning:${ART_FRAMES_LAYOUTS_VERSION:-latest}
+    image: ghcr.io/khrid/art-frames-layout-morning:${ART_FRAMES_LAYOUTS_VERSION:-latest}
     network_mode: bridge
     mem_limit: 512m
     tmpfs:
@@ -107,7 +108,7 @@ services:
 
   layout-news:
     <<: *hardening
-    image: ghcr.io/brianmuse/art-frames-layout-news:${ART_FRAMES_LAYOUTS_VERSION:-latest}
+    image: ghcr.io/khrid/art-frames-layout-news:${ART_FRAMES_LAYOUTS_VERSION:-latest}
     network_mode: bridge
     mem_limit: 384m
     tmpfs:
@@ -119,7 +120,7 @@ services:
 
   layout-weather:
     <<: *hardening
-    image: ghcr.io/brianmuse/art-frames-layout-weather:${ART_FRAMES_LAYOUTS_VERSION:-latest}
+    image: ghcr.io/khrid/art-frames-layout-weather:${ART_FRAMES_LAYOUTS_VERSION:-latest}
     network_mode: bridge
     mem_limit: 384m
     tmpfs:

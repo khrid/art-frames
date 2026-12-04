@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from urllib.parse import quote, urlencode, urlsplit
@@ -15,15 +16,20 @@ AIC_API = "https://api.artic.edu/api/v1"
 AIC_HOSTS = {"api.artic.edu", "www.artic.edu"}
 CMA_API = "https://openaccess-api.clevelandart.org/api/artworks"
 CMA_HOSTS = {"openaccess-api.clevelandart.org", "openaccess-cdn.clevelandart.org"}
+# Fork: SMK, the National Gallery of Denmark. No key; public-domain works and their photos are free to use.
+SMK_API = "https://api.smk.dk/api/v1/art"
+SMK_HOSTS = {"api.smk.dk", "iip.smk.dk", "iip-thumb.smk.dk"}
 PROVIDERS = {
     "cleveland": "Cleveland Museum of Art",
     "met": "The Metropolitan Museum of Art",
     "artic": "Art Institute of Chicago",
+    "smk": "SMK – Statens Museum for Kunst (Copenhague)",
 }
 COLLECTIONS = {
     "cleveland": "https://www.clevelandart.org/art/collection",
     "met": "https://www.metmuseum.org/art/collection",
     "artic": "https://www.artic.edu/collection",
+    "smk": "https://open.smk.dk/",
 }
 
 
@@ -62,6 +68,48 @@ def _cleveland(data):
     }
 
 
+def _smk_number(value):
+    """An SMK object number such as KMS1 or KKS1982-123."""
+    text = str(value or "").strip()
+    if not re.fullmatch(r"[A-Za-z]{2,8}[A-Za-z0-9.\-/]{1,40}", text):
+        raise ValueError("Invalid museum object ID")
+    return text
+
+
+def _smk_host(url):
+    parts = urlsplit(url or "")
+    return parts.scheme == "https" and parts.hostname in SMK_HOSTS and parts.port in (None, 443) and not parts.username
+
+
+def _smk(data):
+    if not data.get("public_domain") or not data.get("has_image"):
+        raise ValueError("This artwork has no public-domain image available")
+    number = _smk_number(data.get("object_number"))
+    iiif = data.get("image_iiif_id") or ""
+    if _smk_host(iiif):
+        # A IIIF image URL built here, never taken from a browser.
+        image = iiif.rstrip("/") + "/full/!3840,3840/0/default.jpg"
+    else:
+        image = data.get("image_native") or ""
+    thumb = data.get("image_thumbnail") or image
+    if not _smk_host(image) or not _smk_host(thumb):
+        raise ValueError("This artwork has no approved museum image available")
+    titles = data.get("titles") or [{}]
+    creators = [item.get("creator", "") for item in data.get("production") or [] if item.get("creator")]
+    dates = data.get("production_date") or [{}]
+    return {
+        "source": "smk",
+        "source_id": number,
+        "title": titles[0].get("title") or "Sans titre",
+        "artist": "; ".join(creators) or "Artiste inconnu",
+        "year": dates[0].get("period", ""),
+        "image": image,
+        "thumb": thumb,
+        "source_url": "https://open.smk.dk/artwork/image/" + quote(number, safe=""),
+        "rights": "Public domain · SMK – Statens Museum for Kunst",
+    }
+
+
 def _id(value):
     result = int(value)
     if result <= 0:
@@ -70,6 +118,13 @@ def _id(value):
 
 
 def artwork(source: str, object_id):
+    if source == "smk":
+        number = _smk_number(object_id)
+        found = get_json(f"{SMK_API}/?{urlencode({'object_number': number, 'lang': 'en'})}", hosts=SMK_HOSTS)
+        items = found.get("items") or []
+        if not items:
+            raise ValueError("This artwork has no public-domain image available")
+        return _smk(items[0])
     object_id = _id(object_id)
     if source == "cleveland":
         return _cleveland(get_json(f"{CMA_API}/{object_id}", hosts=CMA_HOSTS)["data"])
@@ -114,6 +169,24 @@ def search(source: str, query: str, page: int = 1, *, artist=False):
     page = max(1, min(page, 100))
     if not query:
         return SearchPage([])
+    if source == "smk":
+        params = urlencode(
+            {
+                "keys": query,
+                "filters": "[has_image:true],[public_domain:true]" + (f",[creator:{query}]" if artist else ""),
+                "offset": (page - 1) * 12,
+                "rows": 12,
+                "lang": "en",
+            }
+        )
+        raw = get_json(f"{SMK_API}/search/?{params}", hosts=SMK_HOSTS)
+        results = []
+        for row in (raw.get("items") or [])[:12]:
+            try:
+                results.append(_smk(row))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+        return SearchPage(results, page * 12 < int(raw.get("found", 0) or 0))
     if source == "cleveland":
         params = urlencode(
             {
@@ -191,7 +264,7 @@ def search(source: str, query: str, page: int = 1, *, artist=False):
 
 def import_artwork(library, source: str, object_id):
     item = artwork(source, object_id)  # revalidate source metadata and rights server-side
-    hosts = {"met": MET_HOSTS, "artic": AIC_HOSTS, "cleveland": CMA_HOSTS}[source]
+    hosts = {"met": MET_HOSTS, "artic": AIC_HOSTS, "cleveland": CMA_HOSTS, "smk": SMK_HOSTS}[source]
     image = fetch(item.pop("image"), hosts=hosts)
     item.pop("thumb", None)
     return library.add(image, **item)

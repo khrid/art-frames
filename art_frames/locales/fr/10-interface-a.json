@@ -1,0 +1,720 @@
+{
+ "exact": {
+  "Art Mode options": "Options du mode Art",
+  "All Art Mode settings": "Tous les réglages du mode Art",
+  "As reported by the TV. Items differ between models.": "Tels que la TV les indique. Les éléments varient selon les modèles.",
+  "Item": "Élément",
+  "Managed by the sensor": "Géré par le capteur",
+  "Max": "Max.",
+  "Min": "Min.",
+  "Motion sensitivity": "Sensibilité au mouvement",
+  "Night Mode": "Mode nuit",
+  "No settings read yet. Select Read from TV at the top of the page.": "Aucun réglage lu pour l'instant. Sélectionne « Lire depuis la TV » en haut de la page.",
+  "Not reported": "Non indiqué",
+  "Now:": "Actuellement :",
+  "Off": "Désactivé",
+  "On": "Activé",
+  "Read only": "Lecture seule",
+  "Save": "Enregistrer",
+  "Select Read from TV to load Sleep After.": "Sélectionne « Lire depuis la TV » pour charger la mise en veille.",
+  "Sleep After": "Veille après",
+  "TV light sensor": "Capteur de lumière de la TV",
+  "The TV turns off after this long without motion. Now:": "La TV s'éteint après ce délai sans mouvement. Actuellement :",
+  "The TV's own motion sensor may not see through the frame. With a room sensor, Art Frames handles this.": "Le capteur de mouvement de la TV ne voit peut-être pas à travers le cadre. Avec un capteur de pièce, Art Frames s'en charge.",
+  "This TV does not report Sleep After. Change it on the TV: Art Mode Options → Sleep After.": "Cette TV n'indique pas sa mise en veille. Change-la sur la TV : Options du mode Art → Veille après.",
+  "Value": "Valeur",
+  "Analytics data could not be read": "Impossible de lire les statistiques",
+  "Art Frames starts collecting when it next checks this TV.": "Art Frames commencera à collecter lors de la prochaine vérification de cette TV.",
+  "Art Mode": "Mode Art",
+  "Art Mode brightness from each sample. The TV reports it only in Art Mode, so the line has gaps.": "Luminosité du mode Art à chaque mesure. La TV ne l'indique qu'en mode Art, d'où les trous dans la courbe.",
+  "Average minutes of Art Mode in each hour, by day of the week. Darker means more.": "Minutes moyennes en mode Art par heure, selon le jour de la semaine. Plus c'est foncé, plus c'est élevé.",
+  "Average minutes of Art Mode per hour": "Minutes moyennes en mode Art par heure",
+  "Brightness": "Luminosité",
+  "Charts fill in as samples arrive.": "Les graphiques se remplissent au fil des mesures.",
+  "Day": "Jour",
+  "Heatmap of average minutes of Art Mode in each hour, by day of the week. The table below lists every hour.": "Carte de chaleur des minutes moyennes en mode Art par heure, selon le jour de la semaine. Le tableau ci-dessous liste chaque heure.",
+  "Highest": "Maximum",
+  "Hour": "Heure",
+  "Images sent": "Images envoyées",
+  "Less than a day of readings. The chart shows only the hours with data.": "Moins d'un jour de mesures. Le graphique montre seulement les heures avec des données.",
+  "Light sensor changes": "Changements du capteur de lumière",
+  "Light sensor on": "Capteur de lumière activé",
+  "Lowest": "Minimum",
+  "Measured only in Art Mode": "Mesurée seulement en mode Art",
+  "Median": "Médiane",
+  "Median brightness": "Luminosité médiane",
+  "No brightness readings in this range. The TV must be in Art Mode during a sample.": "Aucune mesure de luminosité sur cette période. La TV doit être en mode Art pendant une mesure.",
+  "No data yet": "Pas encore de données",
+  "No scheduled wakes yet": "Aucun allumage programmé pour l'instant",
+  "Off (deep standby)": "Éteinte (veille profonde)",
+  "Reliability": "Fiabilité",
+  "Scheduled wakes confirmed": "Allumages programmés confirmés",
+  "Show as a table": "Afficher en tableau",
+  "Standby": "Veille",
+  "Summary": "Résumé",
+  "TV answered checks": "Vérifications auxquelles la TV a répondu",
+  "The analytics file for this TV is damaged or busy. Your TV and its images are not affected. Try again later.": "Le fichier de statistiques de cette TV est endommagé ou occupé. Ta TV et ses images ne sont pas touchées. Réessaie plus tard.",
+  "Time by state each day": "Temps par état chaque jour",
+  "Time to send an image, median": "Temps d'envoi d'une image, médiane",
+  "Time to send an image, slowest 10%": "Temps d'envoi d'une image, 10 % les plus lents",
+  "Watching TV": "Programme TV",
+  "When the TV is in Art Mode": "Quand la TV est en mode Art",
+  "per day; the TV did not answer": "par jour ; la TV n'a pas répondu",
+  "— means Art Frames was not collecting yet.": "— signifie qu'Art Frames ne collectait pas encore.",
+  "A presence and light sensor can set the brightness and dim the TV when no one is there.": "Un capteur de présence et de lumière peut régler la luminosité et assombrir la TV quand personne n'est là.",
+  "Open sensor settings": "Ouvrir les réglages du capteur",
+  "Sensor": "Capteur",
+  "Sensor control": "Contrôle par capteur",
+  "Set up a sensor": "Configurer un capteur",
+  "Status": "État",
+  "Add": "Ajouter",
+  "Add TV": "Ajouter une TV",
+  "Artwork": "Œuvres",
+  "Close menu": "Fermer le menu",
+  "Docs ↗": "Documentation ↗",
+  "English": "English",
+  "Français": "Français",
+  "Health": "Santé",
+  "Home": "Accueil",
+  "Household": "Maison",
+  "Household settings": "Réglages de la maison",
+  "Layouts": "Vues",
+  "Main navigation": "Navigation principale",
+  "Now": "Maintenant",
+  "Picture": "Image",
+  "Schedule": "Planning",
+  "Scheduler stopped · Restart Art Frames": "Planificateur arrêté · Redémarre Art Frames",
+  "Server": "Serveur",
+  "Switch TV": "Changer de TV",
+  "TV settings": "Réglages de la TV",
+  "TVs": "TV",
+  "Update": "Mise à jour",
+  "to fix": "à corriger",
+  "· Demo": "· Démo",
+  "All plans": "Tous les modèles",
+  "Change plan": "Changer de modèle",
+  "Or start from a plan:": "Ou pars d'un modèle :",
+  "Undo": "Annuler",
+  "Undo also puts back the layout and household values the plan changed.": "Annuler remet aussi les valeurs des vues et de la maison que le modèle a modifiées.",
+  "Art Frames guesses these from how the TV behaved in the last 14 days. It only reads its own records; it does not contact the TV.": "Art Frames les déduit du comportement de la TV ces 14 derniers jours. Il lit seulement ses propres relevés ; il ne contacte pas la TV.",
+  "Information": "Information",
+  "Likely": "Probable",
+  "Possible": "Possible",
+  "Suggested fixes": "Corrections suggérées",
+  "Why we think this:": "Pourquoi on le pense :",
+  "Discovered televisions": "Téléviseurs trouvés",
+  "Enable JavaScript to find TVs, or enter the address below.": "Active JavaScript pour rechercher des TV, ou saisis l'adresse ci-dessous.",
+  "Find TVs": "Rechercher des TV",
+  "Keep your TVs on. The search runs from your Art Frames server.": "Garde tes TV allumées. La recherche part de ton serveur Art Frames.",
+  "Network to search": "Réseau à parcourir",
+  "Search a different network": "Chercher sur un autre réseau",
+  "Use this when your TVs are on another network than the one shown.": "À utiliser si tes TV sont sur un autre réseau que celui affiché.",
+  "Add artwork": "Ajouter une œuvre",
+  "Advanced": "Avancé",
+  "All good": "Tout va bien",
+  "Check TV": "Vérifier la TV",
+  "Choose each value yourself.": "Choisis chaque valeur toi-même.",
+  "Custom…": "Personnalisé…",
+  "Edit": "Modifier",
+  "Enter the key": "Saisis la clé",
+  "For 1 hour": "Pendant 1 heure",
+  "For how long?": "Pendant combien de temps ?",
+  "Hosting docs ↗": "Documentation d'hébergement ↗",
+  "Open TV settings": "Ouvrir les réglages de la TV",
+  "Pair TV": "Appairer la TV",
+  "Pick a layout": "Choisis une vue",
+  "Preview first…": "Aperçu d'abord…",
+  "Remove the key": "Supprimer la clé",
+  "Resume schedule": "Reprendre le planning",
+  "Search: EST, Tokyo, UTC+1": "Rechercher : Zurich, Paris, UTC+1",
+  "Set up first": "À configurer d'abord",
+  "Show now": "Afficher maintenant",
+  "The schedule waits.": "Le planning est en pause.",
+  "Timezone": "Fuseau horaire",
+  "Tools for unusual setups. Most homes never need them.": "Outils pour des installations particulières. La plupart des foyers n'en ont jamais besoin.",
+  "Try again": "Réessayer",
+  "Turn it on": "L'activer",
+  "Turn on now": "Allumer maintenant",
+  "Unsaved": "Non enregistré",
+  "Until I resume": "Jusqu'à ce que je reprenne",
+  "Activity": "Activité",
+  "All": "Tout",
+  "All TVs": "Toutes les TV",
+  "Apply": "Appliquer",
+  "Cancel": "Annuler",
+  "Include automatic updates": "Inclure les mises à jour automatiques",
+  "No scheduled updates to show.": "Aucune mise à jour programmée à afficher.",
+  "Nothing is running. Each TV runs one command at a time.": "Rien en cours. Chaque TV exécute une commande à la fois.",
+  "Outcome": "Résultat",
+  "Problems": "Problèmes",
+  "Recent commands": "Commandes récentes",
+  "Reload": "Recharger",
+  "TV": "TV",
+  "Times": "Heures",
+  "What Art Frames did on your TVs, and what it is doing now.": "Ce qu'Art Frames a fait sur tes TV, et ce qu'il fait en ce moment.",
+  "· From the schedule": "· Depuis le planning",
+  "Add another Frame. It shares your layouts and artwork. You pair it next.": "Ajoute une autre Frame. Elle partage tes vues et tes œuvres. Tu l'appaireras ensuite.",
+  "Enter the address yourself": "Saisir l'adresse soi-même",
+  "Living room": "Salon",
+  "Needed to turn the TV on at a set time.": "Nécessaire pour allumer la TV à une heure donnée.",
+  "TV name": "Nom de la TV",
+  "TV's MAC address, optional": "Adresse MAC de la TV, facultatif",
+  "TV's local IP address": "Adresse IP locale de la TV",
+  "Copy": "Copier",
+  "Install layouts to show more than art.": "Installe des vues pour afficher plus que des œuvres.",
+  "Layouts show a calendar, news or your photos at the times you choose. Artwork shows the rest of the day. Install them from the computer you deploy from. Name the layouts repo in": "Les vues affichent un agenda, des actualités ou tes photos aux heures que tu choisis. Les œuvres s'affichent le reste de la journée. Installe-les depuis l'ordinateur qui sert au déploiement. Indique le dépôt des vues dans",
+  "No layouts yet": "Pas encore de vues",
+  "Not on any TV yet.": "Sur aucune TV pour l'instant.",
+  "Read the install guide ↗": "Lire le guide d'installation ↗",
+  "See problem": "Voir le problème",
+  "Set up": "Configurer",
+  "Then reload this page.": "Puis recharge cette page.",
+  "Used on": "Utilisée sur",
+  ", then run:": ", puis lance :",
+  "Art Frames": "Art Frames",
+  "Breadcrumb": "Fil d'Ariane",
+  "Close": "Fermer",
+  "No commands yet.": "Pas encore de commande.",
+  "Open menu": "Ouvrir le menu",
+  "Open the activity page": "Ouvrir la page d'activité",
+  "Skip to content": "Aller au contenu",
+  "· Art Frames": "· Art Frames",
+  ", its pairing and how Art Frames reaches it.": ", son appairage et la façon dont Art Frames la joint.",
+  ". Mats and brightness are on": ". Les passe-partout et la luminosité sont dans",
+  ". The sensor has its own page:": ". Le capteur a sa propre page :",
+  ". The timezone and daily artwork are in": ". Le fuseau horaire et l'œuvre du jour sont dans",
+  "Address": "Adresse",
+  "Address and recovery. Change these only if the TV moved.": "Adresse et récupération. Ne les change que si la TV a changé d'adresse.",
+  "Address recovery": "Récupération d'adresse",
+  "Art Frames found a new address. See": "Art Frames a trouvé une nouvelle adresse. Voir",
+  "Change it only if the TV does not turn on at its set time.": "Ne le change que si la TV ne s'allume pas à l'heure prévue.",
+  "Find TVs on your network": "Rechercher des TV sur ton réseau",
+  "Find this TV": "Retrouver cette TV",
+  "Finding a TV is unavailable in demo mode.": "La recherche de TV n'est pas disponible en mode démo.",
+  "Guided setup": "Configuration guidée",
+  "How Art Frames finds this TV on your network.": "Comment Art Frames trouve cette TV sur ton réseau.",
+  "IP address": "Adresse IP",
+  "IP and MAC address": "Adresses IP et MAC",
+  "If the TV's address changed, Art Frames can search your network for its MAC address.": "Si l'adresse de la TV a changé, Art Frames peut chercher son adresse MAC sur ton réseau.",
+  "Keep the TV on, then select Allow on its screen.": "Garde la TV allumée, puis sélectionne Autoriser sur son écran.",
+  "Keep the saved address": "Garder l'adresse enregistrée",
+  "Last address search": "Dernière recherche d'adresse",
+  "MAC address": "Adresse MAC",
+  "MAC and wake": "MAC et allumage",
+  "MAC set": "MAC renseignée",
+  "Name": "Nom",
+  "Needed to turn the TV on at a set time. Find TVs fills it in.": "Nécessaire pour allumer la TV à une heure donnée. « Rechercher des TV » la remplit.",
+  "No address search yet.": "Pas encore de recherche d'adresse.",
+  "No address yet": "Pas encore d'adresse",
+  "Pair again": "Appairer à nouveau",
+  "Pair again only if the TV forgot Art Frames. Keep the TV on, then select Allow on its screen.": "N'appaire à nouveau que si la TV a oublié Art Frames. Garde la TV allumée, puis sélectionne Autoriser sur son écran.",
+  "Paired": "Appairée",
+  "Pairing": "Appairage",
+  "Save the TV's IP and MAC address to use address recovery.": "Enregistre les adresses IP et MAC de la TV pour utiliser la récupération d'adresse.",
+  "Save the TV's address first. Add it under Address below.": "Enregistre d'abord l'adresse de la TV. Ajoute-la sous Adresse ci-dessous.",
+  "Searches your network for this TV’s MAC address if its address changed.": "Cherche l'adresse MAC de cette TV sur ton réseau si son adresse a changé.",
+  "Searching for this TV…": "Recherche de cette TV…",
+  "Show": "Afficher",
+  "The name Art Frames uses for this TV on every page.": "Le nom qu'Art Frames utilise pour cette TV sur chaque page.",
+  "The name of": "Le nom de",
+  "The schedule and turn-on time are on": "Le planning et l'heure d'allumage sont dans",
+  "Use this address": "Utiliser cette adresse",
+  "Wake broadcast address": "Adresse de diffusion pour l'allumage",
+  "no MAC": "pas de MAC",
+  "Add to collection": "Ajouter à la collection",
+  "Collection temporarily unavailable.": "Collection momentanément indisponible.",
+  "Find art": "Trouver des œuvres",
+  "Monet, water lilies, a favorite place…": "Monet, nymphéas, un lieu préféré…",
+  "More collections are available.": "D'autres collections sont disponibles.",
+  "Museum collection": "Collection du musée",
+  "Museum record ↗": "Fiche du musée ↗",
+  "Next page →": "Page suivante →",
+  "No free images on this page.": "Aucune image libre sur cette page.",
+  "Search": "Rechercher",
+  "Search artist names only": "Chercher seulement dans les noms d'artistes",
+  "Search artwork": "Rechercher des œuvres",
+  "Search by artist or title": "Recherche par artiste ou titre",
+  "Search pages": "Pages de résultats",
+  "Search public-domain museum collections. Works you add go to your artwork.": "Cherche dans les collections de musées du domaine public. Les œuvres ajoutées rejoignent tes œuvres.",
+  "Selected works are downloaded to your own library. Source and public-domain information stay with every piece.": "Les œuvres choisies sont téléchargées dans ta propre bibliothèque. La source et les informations de domaine public restent attachées à chaque œuvre.",
+  "Try another enabled collection, or": "Essaie une autre collection activée, ou",
+  "Try the next page, another museum, or another search.": "Essaie la page suivante, un autre musée ou une autre recherche.",
+  "Turn on more museums in Household settings": "Active d'autres musées dans les réglages de la maison",
+  "Your artwork": "Tes œuvres",
+  "and upload a downloaded image in": "et importe une image téléchargée dans",
+  "browse this museum directly ↗": "parcours directement ce musée ↗",
+  "your collection": "ta collection",
+  "← Previous": "← Précédente",
+  ". The TV's settings match no look.": ". Les réglages de la TV ne correspondent à aucun rendu.",
+  "Art Mode API": "API du mode Art",
+  "Art channel answered": "Le canal Art a répondu",
+  "Blank the screen": "Écran noir",
+  "Checks if the TV takes a new image while its screen is off. It never turns the screen on or sends a key.": "Vérifie si la TV accepte une nouvelle image écran éteint. N'allume jamais l'écran et n'envoie aucune touche.",
+  "Custom": "Personnalisé",
+  "Failed": "Échec",
+  "Firmware": "Micrologiciel",
+  "Image selected": "Image sélectionnée",
+  "Level": "Niveau",
+  "Look": "Rendu",
+  "Mats": "Passe-partout",
+  "Model": "Modèle",
+  "Model, firmware and Art Mode API": "Modèle, micrologiciel et API du mode Art",
+  "More picture settings": "Plus de réglages d'image",
+  "No": "Non",
+  "No mats on this TV": "Pas de passe-partout sur cette TV",
+  "No settings read yet": "Aucun réglage lu pour l'instant",
+  "No, the TV left standby": "Non, la TV est sortie de veille",
+  "Not confirmed": "Non confirmé",
+  "Not read yet": "Pas encore lu",
+  "Not tried": "Pas essayé",
+  "On the TV, open Settings → Support → About This TV.": "Sur la TV, ouvre Paramètres → Assistance → À propos de ce téléviseur.",
+  "Read TV power": "Lire l'état d'alimentation",
+  "Read from TV": "Lire depuis la TV",
+  "Screen power": "Alimentation de l'écran",
+  "Screen power, soft blank and standby image, for checking a TV": "Alimentation de l'écran, écran noir et image en veille, pour vérifier une TV",
+  "Sensor settings": "Réglages du capteur",
+  "Set by the sensor": "Réglé par le capteur",
+  "Sets the color temperature and the mats. The sensor sets the brightness.": "Règle la température de couleur et les passe-partout. Le capteur règle la luminosité.",
+  "Sets the color temperature, the brightness, the TV's light sensor and the mats in one step.": "Règle en une fois la température de couleur, la luminosité, le capteur de lumière de la TV et les passe-partout.",
+  "Shows a black image at the lowest brightness, in Art Mode only. Undo blank puts the picture and brightness back.": "Affiche une image noire à la luminosité minimale, en mode Art seulement. « Annuler l'écran noir » remet l'image et la luminosité.",
+  "Soft blank": "Écran noir",
+  "Standby image test": "Test d'image en veille",
+  "Stayed in standby": "Restée en veille",
+  "TV details": "Détails de la TV",
+  "TV light sensor, Sleep After, motion sensitivity, color temperature and every Art Mode setting": "Capteur de lumière, mise en veille, sensibilité au mouvement, température de couleur et tous les réglages du mode Art",
+  "Test: load the next image in standby": "Test : charger l'image suivante en veille",
+  "Tests": "Tests",
+  "The TV must be on in Art Mode.": "La TV doit être allumée en mode Art.",
+  "The TV must be on in Art Mode. Art Frames never wakes it.": "La TV doit être allumée en mode Art. Art Frames ne l'allume jamais.",
+  "The TV's range appears after Read from TV.": "La plage de la TV apparaît après « Lire depuis la TV ».",
+  "The border around each artwork on this TV.": "La bordure autour de chaque œuvre sur cette TV.",
+  "The sensor sets the brightness from the room light.": "Le capteur règle la luminosité selon la lumière de la pièce.",
+  "These buttons turn the TV's screen off and on. Use them only while testing.": "Ces boutons éteignent et rallument l'écran de la TV. Ne les utilise que pour des tests.",
+  "Time": "Heure",
+  "To change it for a while, change it on the TV. The sensor pauses for 2 hours.": "Pour la changer un moment, change-la sur la TV. Le capteur se met en pause 2 heures.",
+  "Try the power-off key": "Essayer la touche d'arrêt",
+  "Try the power-off key sends the TV's power-off key once, in Art Mode only. Turn screen on works only when the TV is off or does not answer, and can take 60 seconds. Neither runs from 10 minutes before the turn-on time until it is done.": "« Essayer la touche d'arrêt » envoie une fois la touche d'arrêt de la TV, en mode Art seulement. « Allumer l'écran » ne fonctionne que si la TV est éteinte ou ne répond pas, et peut prendre 60 secondes. Aucun des deux ne s'exécute entre 10 minutes avant l'heure d'allumage et la fin de l'allumage.",
+  "Turn off sensor control first.": "Désactive d'abord le contrôle par capteur.",
+  "Turn screen on": "Allumer l'écran",
+  "Turn the TV on in Art Mode, then read its settings. Art Frames never wakes it.": "Allume la TV en mode Art, puis lis ses réglages. Art Frames ne l'allume jamais.",
+  "Undo blank": "Annuler l'écran noir",
+  "Upload": "Importer",
+  "Use each artwork's mat": "Utiliser le passe-partout de chaque œuvre",
+  "Warning:": "Attention :",
+  "Worked": "Réussi",
+  "Yes": "Oui",
+  "an unknown time": "une heure inconnue",
+  "looks in Art Mode.": "s'affiche en mode Art.",
+  "Go back": "Retour",
+  "Go to Home": "Aller à l'accueil",
+  "That didn't work": "Ça n'a pas marché",
+  "Art Frames prints it in its log when it starts. If you can open the data folder, it is also in the file": "Art Frames l'affiche dans son journal au démarrage. Si tu peux ouvrir le dossier de données, il est aussi dans le fichier",
+  "Create a password for your home. Everyone who changes the TVs uses it.": "Crée un mot de passe pour ta maison. Tous ceux qui modifient les TV l'utilisent.",
+  "Create password": "Créer le mot de passe",
+  "Docker Compose: run": "Docker Compose : lance",
+  "Docker Desktop: Containers, then art-frames, then art-frames-art-frames-1, then Logs.": "Docker Desktop : Containers, puis art-frames, puis art-frames-art-frames-1, puis Logs.",
+  "New password": "Nouveau mot de passe",
+  "Portainer: Containers, then art-frames, then Logs.": "Portainer : Containers, puis art-frames, puis Logs.",
+  "Set up · Art Frames": "Configuration · Art Frames",
+  "Setup code": "Code de configuration",
+  "Setup code accepted.": "Code de configuration accepté.",
+  "Synology Container Manager: Container, then art-frames, then Log.": "Synology Container Manager : Conteneur, puis art-frames, puis Journal.",
+  "The container is named": "Le conteneur s'appelle",
+  "Type it again": "Saisis-le à nouveau",
+  "Unraid: Docker, then the art-frames icon, then Logs.": "Unraid : Docker, puis l'icône art-frames, puis Logs.",
+  "Welcome to Art Frames": "Bienvenue dans Art Frames",
+  "Where is the log?": "Où est le journal ?",
+  "in the Art Frames folder.": "dans le dossier d'Art Frames.",
+  "there.": "là.",
+  "Artist or photographer": "Artiste ou photographe",
+  "Artwork title": "Titre de l'œuvre",
+  "Choose a border up to 10% of the screen height. Set the width to zero for no mat.": "Choisis une bordure jusqu'à 10 % de la hauteur de l'écran. Mets la largeur à zéro pour ne pas avoir de passe-partout.",
+  "Fill the screen · crop to fit": "Remplir l'écran · recadrer",
+  "Find art or upload an image to start your collection.": "Trouve des œuvres ou importe une image pour commencer ta collection.",
+  "Framing": "Cadrage",
+  "Horizontal focal point": "Point focal horizontal",
+  "Image file": "Fichier image",
+  "Include in daily artwork": "Inclure dans l'œuvre du jour",
+  "JPEG, PNG, or WebP · up to 25 MB and 40 megapixels": "JPEG, PNG ou WebP · jusqu'à 25 Mo et 40 mégapixels",
+  "Mat": "Passe-partout",
+  "Mat color": "Couleur du passe-partout",
+  "Mat width ·": "Largeur du passe-partout ·",
+  "No artwork yet": "Pas encore d'œuvre",
+  "Optional": "Facultatif",
+  "Presentation": "Présentation",
+  "Save selection & framing →": "Enregistrer la sélection et le cadrage →",
+  "Show the entire artwork": "Afficher l'œuvre entière",
+  "Source": "Source",
+  "Title": "Titre",
+  "Upload artwork": "Importer une œuvre",
+  "Vertical focal point": "Point focal vertical",
+  "View original": "Voir l'original",
+  "Your library": "Ta bibliothèque",
+  "Zoom from 100–150% to trim edges. Use the focal points to position the crop. Your original stays unchanged.": "Zoome de 100 à 150 % pour rogner les bords. Utilise les points focaux pour placer le recadrage. Ton original reste intact.",
+  "Zoom ·": "Zoom ·",
+  "· Changes save automatically.": "· Les modifications sont enregistrées automatiquement.",
+  "· Shared by all TVs": "· Partagé par toutes les TV",
+  "OK, and what to fix.": "Ce qui va bien, et ce qu'il faut corriger.",
+  "Recent problems": "Problèmes récents",
+  "Time range": "Période",
+  "Another layout": "Une autre vue",
+  "Hide": "Masquer",
+  "Hide this list": "Masquer cette liste",
+  "Keep UTC": "Garder UTC",
+  "Next": "Ensuite",
+  "Not checked yet": "Pas encore vérifiée",
+  "Nothing sent yet": "Rien d'envoyé pour l'instant",
+  "Nothing shown yet": "Rien d'affiché pour l'instant",
+  "Optional:": "Facultatif :",
+  "Set up your first TV": "Configure ta première TV",
+  "Setup is done": "La configuration est terminée",
+  "Start": "Commencer",
+  "Switching soon": "Changement imminent",
+  "These steps get art on your Frame. It takes about five minutes.": "Ces étapes mettent des œuvres sur ta Frame. Compte environ cinq minutes.",
+  "Use this browser's timezone": "Utiliser le fuseau horaire de ce navigateur",
+  "What each TV shows now.": "Ce que chaque TV affiche maintenant.",
+  "taking turns": "en alternance",
+  "Art Frames uses UTC.": "Art Frames utilise UTC.",
+  "Artwork shows on every TV when no layout is scheduled. When it is off, the TVs show a plain frame instead.": "Les œuvres s'affichent sur chaque TV quand aucune vue n'est programmée. Si c'est désactivé, les TV affichent un cadre uni à la place.",
+  "Choose the minutes yourself.": "Choisis les minutes toi-même.",
+  "Daily artwork": "Œuvre du jour",
+  "Entry page": "Page d'entrée",
+  "How often each layout can show a new picture. Faster settings update the TV more often.": "À quelle fréquence chaque vue peut afficher une nouvelle image. Plus c'est rapide, plus la TV est mise à jour souvent.",
+  "In order": "Dans l'ordre",
+  "Inside the sites folder. Leave it blank for the default website.": "Dans le dossier sites. Laisse vide pour le site par défaut.",
+  "Museums for Find art": "Musées pour « Trouver des œuvres »",
+  "New day starts at": "La nouvelle journée commence à",
+  "Open": "Ouvrir",
+  "Optional. Art Frames waits for this element before it takes the picture.": "Facultatif. Art Frames attend cet élément avant de prendre la capture.",
+  "Order": "Ordre",
+  "Page data, JSON": "Données de la page, JSON",
+  "Pick a new artwork each day": "Choisir une nouvelle œuvre chaque jour",
+  "Ready selector": "Sélecteur « prêt »",
+  "Ready selector and page data. For custom websites.": "Sélecteur « prêt » et données de la page. Pour les sites personnalisés.",
+  "Refresh": "Actualisation",
+  "Refresh each layout every": "Actualiser chaque vue toutes les",
+  "Refresh layouts": "Actualiser les vues",
+  "Schedules, turn-on times and the daily artwork use this clock.": "Les plannings, les heures d'allumage et l'œuvre du jour suivent cette horloge.",
+  "Set your timezone so schedules start at the right hour.": "Règle ton fuseau horaire pour que les plannings démarrent à la bonne heure.",
+  "Settings that every TV shares.": "Les réglages communs à toutes les TV.",
+  "Show daily artwork on your TVs": "Afficher l'œuvre du jour sur tes TV",
+  "Show the daily artwork on your TVs": "Afficher l'œuvre du jour sur tes TV",
+  "Shuffle": "Aléatoire",
+  "TVs with their own website settings": "TV avec leurs propres réglages de site",
+  "The artwork Art Frames picks each day from your artwork.": "L'œuvre qu'Art Frames choisit chaque jour parmi tes œuvres.",
+  "These TVs keep their own value:": "Ces TV gardent leur propre valeur :",
+  "Use household settings": "Utiliser les réglages de la maison",
+  "Website build folder": "Dossier du site compilé",
+  "Website folder, ready selector and page data. For custom websites.": "Dossier du site, sélecteur « prêt » et données de la page. Pour les sites personnalisés.",
+  "Your website reads it from /dayframe.json.": "Ton site le lit dans /dayframe.json.",
+  ". You can change it after.": ". Tu pourras le changer ensuite.",
+  "A layout at set times": "Une vue à heures fixes",
+  "After": "Après",
+  "Apply plan": "Appliquer le modèle",
+  "Back to plans": "Retour aux modèles",
+  "Build the day yourself on the timeline.": "Compose la journée toi-même sur la frise.",
+  "Check the changes, then apply the plan. You can undo it on the Schedule page.": "Vérifie les changements, puis applique le modèle. Tu peux l'annuler sur la page Planning.",
+  "Choose a plan": "Choisis un modèle",
+  "Paste the link, or add it later on the Photos page": "Colle le lien, ou ajoute-le plus tard sur la page Photos",
+  "Plans": "Modèles",
+  "Setting": "Réglage",
+  "Turns on": "S'allume",
+  "What changes": "Ce qui change",
+  "from a ready-made plan for": "à partir d'un modèle prêt à l'emploi pour",
+  "skip this for now": "passe cette étape pour l'instant",
+  "'s own plan?": " : son propre modèle ?",
+  "(not installed)": "(non installée)",
+  "A block ends at midnight at the latest. Pick 12:00 AM for midnight.": "Un bloc se termine au plus tard à minuit. Choisis 00:00 pour minuit.",
+  "Add this TV's MAC address in": "Ajoute l'adresse MAC de cette TV dans"
+ },
+ "patterns": [
+  [
+   "1 is the least sensitive and 3 the most. Now: {a}.",
+   "1 est le moins sensible et 3 le plus. Actuellement : {a}."
+  ],
+  [
+   "Color temperature, {a} to {b}",
+   "Température de couleur, {a} à {b}"
+  ],
+  [
+   "Each change is read back from the TV. Last read {a}.",
+   "Chaque changement est relu depuis la TV. Dernière lecture : {a}."
+  ],
+  [
+   "Now: {a}. Selected:",
+   "Actuellement : {a}. Sélectionné :"
+  ],
+  [
+   "Off during the sensor hours, 5 min after {a}.",
+   "Désactivé pendant les heures du capteur, 5 min après {a}."
+  ],
+  [
+   "When it is on, the TV can change its own brightness. Now: {a}.",
+   "Quand il est activé, la TV peut changer sa luminosité elle-même. Actuellement : {a}."
+  ],
+  [
+   "{a} s or more",
+   "{a} s ou plus"
+  ],
+  [
+   "Art Frames started collecting on {a}. Charts fill in as samples arrive.",
+   "Art Frames a commencé à collecter le {a}. Les graphiques se remplissent au fil des mesures."
+  ],
+  [
+   "Art Frames started collecting on {a}.",
+   "Art Frames a commencé à collecter le {a}."
+  ],
+  [
+   "Line of Art Mode brightness over time, with shading while the light sensor is on. Median brightness {a}. The table below lists each day.",
+   "Courbe de la luminosité du mode Art dans le temps, ombrée quand le capteur de lumière est activé. Luminosité médiane {a}. Le tableau ci-dessous liste chaque jour."
+  ],
+  [
+   "Stacked bars of hours in each state, one bar per day. Per day, on average: Art Mode {a}, watching TV {b}, standby {c}, off in deep standby {d}. The table below lists each day.",
+   "Barres empilées des heures dans chaque état, une barre par jour. Par jour, en moyenne : mode Art {a}, programme TV {b}, veille {c}, éteinte en veille profonde {d}. Le tableau ci-dessous liste chaque jour."
+  ],
+  [
+   "per day, based on {a} of data",
+   "par jour, sur la base de {a} de données"
+  ],
+  [
+   "{a} of {b} ({c}%)",
+   "{a} sur {b} ({c} %)"
+  ],
+  [
+   "{a} of {b} samples",
+   "{a} mesures sur {b}"
+  ],
+  [
+   "{a} shown · {b} not confirmed · {c} failed",
+   "{a} affichés · {b} non confirmés · {c} en échec"
+  ],
+  [
+   "· {a} reached Art Mode later",
+   "· {a} ont atteint le mode Art plus tard"
+  ],
+  [
+   "Art Frames {a} is out",
+   "Art Frames {a} est disponible"
+  ],
+  [
+   "{a} to fix",
+   "{a} à corriger"
+  ],
+  [
+   "{a} uses “{b}”.",
+   "{a} utilise « {b} »."
+  ],
+  [
+   "+{a} more",
+   "+{a} de plus"
+  ],
+  [
+   "Holding {a} {b}.",
+   "{a} reste affichée {b}."
+  ],
+  [
+   "Open {a} settings",
+   "Ouvrir les réglages de {a}"
+  ],
+  [
+   "Set up {a}",
+   "Configurer {a}"
+  ],
+  [
+   "Test {a}",
+   "Tester {a}"
+  ],
+  [
+   "{a} changed",
+   "{a} modifié(s)"
+  ],
+  [
+   "({a} hidden)",
+   "({a} masquées)"
+  ],
+  [
+   "Cancel {a} on {b}",
+   "Annuler {a} sur {b}"
+  ],
+  [
+   "since {a}",
+   "depuis {a}"
+  ],
+  [
+   "· took {a}",
+   "· a pris {a}"
+  ],
+  [
+   "Add it to {a}’s schedule",
+   "Ajoute-la au planning de {a}"
+  ],
+  [
+   "From {a}",
+   "Depuis {a}"
+  ],
+  [
+   "with {a}",
+   "avec {a}"
+  ],
+  [
+   "· installed {a}",
+   "· installée {a}"
+  ],
+  [
+   ": {a} running or queued",
+   " : {a} en cours ou en attente"
+  ],
+  [
+   "TV settings · {a}",
+   "Réglages de la TV · {a}"
+  ],
+  [
+   "{a} Your saved artwork is still available.",
+   "{a} Tes œuvres enregistrées restent disponibles."
+  ],
+  [
+   "{a} · page {b} · public-domain images",
+   "{a} · page {b} · images du domaine public"
+  ],
+  [
+   "Level ({a} to {b})",
+   "Niveau ({a} à {b})"
+  ],
+  [
+   "Mats on {a}",
+   "Passe-partout sur {a}"
+  ],
+  [
+   "Picture · {a}",
+   "Image · {a}"
+  ],
+  [
+   "Screen blanked since {a}.",
+   "Écran noir depuis {a}."
+  ],
+  [
+   "Tested {a}.",
+   "Testé {a}."
+  ],
+  [
+   "The TV reports no range, so Art Frames allows {a} to {b}.",
+   "La TV n'indique pas de plage, Art Frames autorise donc {a} à {b}."
+  ],
+  [
+   "from room light ({a} lux)",
+   "selon la lumière de la pièce ({a} lux)"
+  ],
+  [
+   "{a} seconds",
+   "{a} secondes"
+  ],
+  [
+   "· range {a}–{b}",
+   "· plage {a}–{b}"
+  ],
+  [
+   "At least {a} characters. A short sentence is easy to remember.",
+   "Au moins {a} caractères. Une petite phrase se retient facilement."
+  ],
+  [
+   "All times are in {a}.",
+   "Toutes les heures sont en {a}."
+  ],
+  [
+   "From the last {a} days.",
+   "Sur les {a} derniers jours."
+  ],
+  [
+   "Health · {a}",
+   "Santé · {a}"
+  ],
+  [
+   "How {a} spends its day",
+   "Comment {a} passe sa journée"
+  ],
+  [
+   "{a} days",
+   "{a} jours"
+  ],
+  [
+   "{a} problems",
+   "{a} problèmes"
+  ],
+  [
+   "{a} problem",
+   "{a} problème"
+  ],
+  [
+   "{a} checks OK",
+   "{a} vérifications OK"
+  ],
+  [
+   "{a} check OK",
+   "{a} vérification OK"
+  ],
+  [
+   "Pair {a}",
+   "Appairer {a}"
+  ],
+  [
+   "Sent {a}",
+   "Envoyée {a}"
+  ],
+  [
+   "Switching to {a}",
+   "Passage à {a}"
+  ],
+  [
+   "Waiting for {a}. Art Frames sends a picture when the TV is on in Art Mode.",
+   "En attente de {a}. Art Frames envoie une image quand la TV est allumée en mode Art."
+  ],
+  [
+   "for {a}",
+   "pour {a}"
+  ],
+  [
+   "{a} at {b}",
+   "{a} à {b}"
+  ],
+  [
+   "{a} in {b}",
+   "{a} dans {b}"
+  ],
+  [
+   "{a} is on the TV",
+   "{a} est sur la TV"
+  ],
+  [
+   "{a} is ready. This list goes away tomorrow.",
+   "{a} est prête. Cette liste disparaîtra demain."
+  ],
+  [
+   "{a} · sent {b}",
+   "{a} · envoyée {b}"
+  ],
+  [
+   "{a}: every {b}.",
+   "{a} : toutes les {b}."
+  ],
+  [
+   "Plans · {a}",
+   "Modèles · {a}"
+  ],
+  [
+   "To turn on at {a}, add the TV's address and MAC address in",
+   "Pour s'allumer à {a}, ajoute l'adresse IP et l'adresse MAC de la TV dans"
+  ],
+  [
+   "{a} already uses this plan. Nothing changes.",
+   "{a} utilise déjà ce modèle. Rien ne change."
+  ],
+  [
+   "{a} is paired. Choose what it shows, or",
+   "{a} est appairée. Choisis ce qu'elle affiche, ou"
+  ],
+  [
+   "After {a}, the TV turns off 5 min after the room is empty.",
+   "Après {a}, la TV s'éteint 5 min après que la pièce s'est vidée."
+  ]
+ ]
+}

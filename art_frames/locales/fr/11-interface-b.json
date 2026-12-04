@@ -1,0 +1,551 @@
+{
+ "exact": {
+  "Art Frames turns": "Art Frames allume",
+  "Artwork shows the rest of the day.": "Les œuvres s'affichent le reste de la journée.",
+  "Artwork shows when no layout is scheduled.": "Les œuvres s'affichent quand aucune vue n'est programmée.",
+  "Change": "Changer",
+  "Change it in Household settings": "Change-le dans les réglages de la maison",
+  "Change the website": "Changer le site",
+  "Copy to": "Copier vers",
+  "Copy to other days…": "Copier vers d'autres jours…",
+  "Customize": "Personnaliser",
+  "Daily artwork is off, so the TV shows a plain frame.": "L'œuvre du jour est désactivée : la TV affiche un cadre uni.",
+  "Days": "Jours",
+  "Drag a layout onto the day, or select it to pick times.": "Glisse une vue sur la journée, ou sélectionne-la pour choisir les heures.",
+  "Drag a layout onto the day. Overlap two layouts to make them take turns.": "Glisse une vue sur la journée. Superpose deux vues pour qu'elles alternent.",
+  "Each picked day gets a copy of this plan. It replaces the plan the day has now. Each day keeps its own copy. Later changes apply to one day only.": "Chaque jour choisi reçoit une copie de ce planning, qui remplace son planning actuel. Chaque jour garde sa propre copie : les changements suivants ne s'appliquent qu'à un jour.",
+  "From": "De",
+  "Has its own plan": "A son propre planning",
+  "How to install layouts ↗": "Comment installer des vues ↗",
+  "Layout": "Vue",
+  "No artwork is included yet.": "Aucune œuvre n'est encore incluse.",
+  "OK": "OK",
+  "On the TV": "Sur la TV",
+  "Remove": "Supprimer",
+  "Remove the turn-on time?": "Supprimer l'heure d'allumage ?",
+  "Remove this block?": "Supprimer ce bloc ?",
+  "Select a layout to add it at set times.": "Sélectionne une vue pour l'ajouter à heures fixes.",
+  "Select a layout to add it at set times. Add two layouts at the same time to make them take turns.": "Sélectionne une vue pour l'ajouter à heures fixes. Ajoute deux vues aux mêmes heures pour qu'elles alternent.",
+  "Sensor turns the TV on when someone comes in,": "Le capteur allume la TV quand quelqu'un entre,",
+  "Switch every": "Alterner toutes les",
+  "Taking turns": "En alternance",
+  "The TV shows the next layout's last picture. It does not refresh it.": "La TV affiche la dernière image de la vue suivante, sans l'actualiser.",
+  "Then": "Ensuite",
+  "To": "À",
+  "Turn on Power On with Mobile and IP Remote in the TV's Network, Expert Settings. Use the MAC address of its active wired or Wi-Fi connection. Sleep timers and TV viewing win over the turn-on time.": "Active « Allumer avec un mobile » et « Télécommande IP » dans Réseau → Paramètres experts de la TV. Utilise l'adresse MAC de sa connexion active, filaire ou Wi-Fi. Les minuteries de veille et le visionnage TV l'emportent sur l'heure d'allumage.",
+  "Turn-on time": "Heure d'allumage",
+  "Turn-on time:": "Heure d'allumage :",
+  "Add turn-on time": "Ajouter une heure d'allumage",
+  "Use Every day's plan": "Utiliser le planning « Tous les jours »",
+  "What the TV needs": "Ce dont la TV a besoin",
+  "Where two or more layouts share a time, they take turns. Pick how often the TV switches. It applies to every day.": "Quand plusieurs vues partagent un créneau, elles alternent. Choisis à quelle fréquence la TV change. Ça s'applique à tous les jours.",
+  "at set times,": "à heures fixes,",
+  "on in Art Mode at this time,": "en mode Art à cette heure,",
+  "s plan": " : planning",
+  "s plan. Days with their own plan already keep it.": " : planning. Les jours qui ont déjà leur propre planning le gardent.",
+  "shows, and when. Times are in": "affiche, et quand. Les heures sont en",
+  "to turn it on at a set time.": "pour l'allumer à une heure donnée.",
+  "will use every day's plan.": "utilisera le planning de tous les jours.",
+  "(needs setup)": "(à configurer)",
+  "A picture from Art Frames": "Une image d'Art Frames",
+  "A preview is not on the TV yet. Show it on the TV, and the schedule holds it until the next change.": "Un aperçu n'est pas encore sur la TV. Affiche-le sur la TV, et le planning le garde jusqu'au prochain changement.",
+  "Art Frames has no copy of this picture yet.": "Art Frames n'a pas encore de copie de cette image.",
+  "Check TV asks the TV what it shows. It never wakes the TV.": "« Vérifier la TV » demande à la TV ce qu'elle affiche. Ça ne l'allume jamais.",
+  "Demo ·": "Démo ·",
+  "Keep this level": "Garder ce niveau",
+  "Latest preview": "Dernier aperçu",
+  "Make a preview": "Créer un aperçu",
+  "Make a preview to see the next picture.": "Crée un aperçu pour voir la prochaine image.",
+  "More": "Plus",
+  "More actions": "Plus d'actions",
+  "No preview yet": "Pas encore d'aperçu",
+  "Preview": "Aperçu",
+  "Preview first": "Aperçu d'abord",
+  "Preview of": "Aperçu de",
+  "Resume now": "Reprendre maintenant",
+  "Room": "Pièce",
+  "This picture changed or could not load.": "Cette image a changé ou n'a pas pu se charger.",
+  "Why": "Pourquoi",
+  "· checked": "· vérifiée",
+  "· not checked yet": "· pas encore vérifiée",
+  ", or the web server when the API does not answer": ", ou le serveur web quand l'API ne répond pas",
+  ". Art Frames leaves the TV alone while someone watches TV.": ". Art Frames ne touche pas à la TV pendant qu'on regarde un programme.",
+  ". It sets the brightness from the room light, blanks the screen when the room is empty, and turns the screen on when someone comes in.": ". Il règle la luminosité selon la lumière de la pièce, éteint l'écran quand la pièce est vide et le rallume quand quelqu'un entre.",
+  "6053 for the ESPHome API.": "6053 pour l'API ESPHome.",
+  "A black image at the TV's lowest brightness.": "Une image noire à la luminosité minimale de la TV.",
+  "A presence and light sensor next to": "Un capteur de présence et de lumière à côté de",
+  "A starting point for the brightness, the dim, blank and TV off times and the hours.": "Un point de départ pour la luminosité, les délais d'assombrissement, d'écran noir et d'extinction, et les horaires.",
+  "Add a point from the TV": "Ajouter un point depuis la TV",
+  "Add as a point": "Ajouter comme point",
+  "Add point": "Ajouter un point",
+  "Address and key": "Adresse et clé",
+  "Apply it for this TV": "L'appliquer à cette TV",
+  "Art Frames brightens after about 30 seconds and dims after about 3 minutes, at most once a minute. With no light reading for 2 minutes, it keeps the brightness as it is.": "Art Frames éclaircit après environ 30 secondes et assombrit après environ 3 minutes, au plus une fois par minute. Sans mesure de lumière pendant 2 minutes, il garde la luminosité telle quelle.",
+  "Art Frames has not read this TV's brightness range yet, so a room uses 0 to 10. On a TV with a wider range, that is darker, never brighter.": "Art Frames n'a pas encore lu la plage de luminosité de cette TV : une pièce utilise donc 0 à 10. Sur une TV avec une plage plus large, c'est plus sombre, jamais plus clair.",
+  "Art Frames turns the TV's own light sensor and Sleep After back on, and undoes any dim or blank. It does this the next time the TV is on in Art Mode.": "Art Frames réactive le capteur de lumière et la mise en veille de la TV, et annule tout assombrissement ou écran noir. Il le fait la prochaine fois que la TV est allumée en mode Art.",
+  "Art Frames undoes the empty-room steps at once when someone comes back. The dark blank waits for the light.": "Art Frames annule tout de suite les étapes « pièce vide » quand quelqu'un revient. L'écran noir dû à l'obscurité attend la lumière.",
+  "Art Frames uses the ESPHome API": "Art Frames utilise l'API ESPHome",
+  "Automatic": "Automatique",
+  "Blank after the room is empty": "Écran noir après que la pièce s'est vidée",
+  "Blank when the room is darker than": "Écran noir quand la pièce est plus sombre que",
+  "Blanks at once, even with someone there, and stays blank until the light is at least twice this level. The artwork's glow counts: pick a level above the reading with the lights off and the artwork on.": "Passe tout de suite à l'écran noir, même si quelqu'un est là, jusqu'à ce que la lumière atteigne au moins le double de ce niveau. La lueur de l'œuvre compte : choisis un niveau au-dessus de la mesure lumières éteintes et œuvre affichée.",
+  "Brightness by room light": "Luminosité selon la lumière de la pièce",
+  "Brightness from room light": "Luminosité selon la lumière de la pièce",
+  "Brightness of a new point": "Luminosité d'un nouveau point",
+  "Brightness points": "Points de luminosité",
+  "Connect": "Connecter",
+  "Connected": "Connecté",
+  "Connection": "Connexion",
+  "Darker or brighter": "Plus sombre ou plus clair",
+  "Dim after the room is empty": "Assombrir après que la pièce s'est vidée",
+  "ESPHome sensors on your network": "Capteurs ESPHome sur ton réseau",
+  "Each point sets the brightness for one room light. Between points, the brightness changes smoothly.": "Chaque point fixe la luminosité pour un niveau de lumière de la pièce. Entre deux points, la luminosité varie en douceur.",
+  "Encryption key": "Clé de chiffrement",
+  "Enter": "Saisir",
+  "Enter the address instead": "Saisir plutôt l'adresse",
+  "Enter the sensor's address": "Saisis l'adresse du capteur",
+  "Find": "Rechercher",
+  "Find another sensor": "Trouver un autre capteur",
+  "Find sensors": "Rechercher des capteurs",
+  "Found sensors": "Capteurs trouvés",
+  "Hours": "Horaires",
+  "Its IP address or .local name": "Son adresse IP ou son nom .local",
+  "Keep the pause": "Garder la pause",
+  "Moves every brightness a step or two, and keeps the room.": "Décale chaque luminosité d'un ou deux crans, sans changer de pièce.",
+  "New: lux": "Nouveau : lux",
+  "No points yet. Art Frames uses the TV's lowest brightness at 1 lux and its highest at 1000 lux. Pick a room above, or set the TV by hand at night and in the day and add a point each time.": "Pas encore de point. Art Frames utilise la luminosité minimale de la TV à 1 lux et sa luminosité maximale à 1000 lux. Choisis une pièce ci-dessus, ou règle la TV à la main la nuit et le jour en ajoutant un point à chaque fois.",
+  "Only if the sensor uses one": "Seulement si le capteur en utilise une",
+  "Outside these hours, the TV turns off 5 minutes after the room is empty. Someone walking in does not turn it on. Use the same time twice to keep the TV ready all day.": "En dehors de ces horaires, la TV s'éteint 5 minutes après que la pièce s'est vidée, et quelqu'un qui entre ne l'allume pas. Mets deux fois la même heure pour garder la TV prête toute la journée.",
+  "Pick the closest one. It sets the brightness, the dim, blank and TV off times and the hours. You can change each one later.": "Choisis la plus proche. Elle règle la luminosité, les délais d'assombrissement, d'écran noir et d'extinction, et les horaires. Tu pourras changer chaque valeur ensuite.",
+  "Port": "Port",
+  "Presence": "Présence",
+  "Readings": "Mesures",
+  "Readings, address and key, find another sensor ·": "Mesures, adresse et clé, trouver un autre capteur ·",
+  "Remove sensor": "Supprimer le capteur",
+  "Remove the saved key": "Supprimer la clé enregistrée",
+  "Remove the sensor": "Supprimer le capteur",
+  "Remove the sensor? Art Frames forgets its brightness points.": "Supprimer le capteur ? Art Frames oublie ses points de luminosité.",
+  "Room light": "Lumière de la pièce",
+  "Room light (lux)": "Lumière de la pièce (lux)",
+  "Room light of a new point": "Lumière de la pièce pour un nouveau point",
+  "Save only": "Enregistrer seulement",
+  "Save points": "Enregistrer les points",
+  "Save readings": "Enregistrer les mesures",
+  "Saved. Leave empty to keep it.": "Enregistrée. Laisse vide pour la garder.",
+  "Set the brightness on the TV first. Art Frames reads it when you click": "Règle d'abord la luminosité sur la TV. Art Frames la lit quand tu cliques sur",
+  "The api: encryption: key: in the sensor's ESPHome settings.": "La valeur api: encryption: key: dans les réglages ESPHome du capteur.",
+  "The lists fill once the sensor answers. Reload this page in a moment.": "Les listes se remplissent dès que le capteur répond. Recharge cette page dans un instant.",
+  "This sensor needs its key: the api: encryption: key: in its ESPHome settings.": "Ce capteur a besoin de sa clé : la valeur api: encryption: key: de ses réglages ESPHome.",
+  "To the lowest brightness of the curve.": "À la luminosité la plus basse de la courbe.",
+  "Turn off sensor control": "Désactiver le contrôle par capteur",
+  "Turn on sensor control": "Activer le contrôle par capteur",
+  "Turn on sensor control first, so the TV does not change its own brightness.": "Active d'abord le contrôle par capteur, pour que la TV ne change pas sa luminosité elle-même.",
+  "Turn on when someone comes in": "Allumer quand quelqu'un entre",
+  "Turn the TV off after the room is empty": "Éteindre la TV quand la pièce est vide",
+  "Wait for a light reading from the sensor.": "Attends une mesure de lumière du capteur.",
+  "What it does": "Ce qu'il fait",
+  "What kind of room is this?": "Quel type de pièce est-ce ?",
+  "When the room is empty or dark": "Quand la pièce est vide ou sombre",
+  "Which readings Art Frames uses. Automatic picks them from the sensor.": "Les mesures qu'Art Frames utilise. « Automatique » les choisit d'après le capteur.",
+  "Works with ESPHome presence and light sensors, such as an mmWave sensor with a lux reading.": "Fonctionne avec les capteurs de présence et de lumière ESPHome, par exemple un capteur mmWave avec mesure en lux.",
+  "points · room light to brightness, and the timing": "points · lumière de la pièce vers luminosité, et les délais",
+  ", as the install compose file does.": ", comme le fait le fichier compose d'installation.",
+  ". Host networking fixes both.": ". Le réseau de l'hôte (host) règle les deux.",
+  "A new password signs out every other device.": "Un nouveau mot de passe déconnecte tous les autres appareils.",
+  "A sign-in lasts 30 days after the last visit on each device.": "Une connexion dure 30 jours après la dernière visite sur chaque appareil.",
+  "Art Frames accepts connections only from the server itself. You use": "Art Frames n'accepte que les connexions venant du serveur lui-même. Tu utilises",
+  "Art Frames can tell you when a new version is out. It never updates itself.": "Art Frames peut te signaler une nouvelle version. Il ne se met jamais à jour tout seul.",
+  "Art Frames checks within an hour.": "Art Frames vérifie dans l'heure.",
+  "Art Frames runs in a Docker bridge network, so it cannot see the server's address or announce": "Art Frames tourne dans un réseau Docker en pont (bridge) : il ne voit pas l'adresse du serveur et ne peut pas annoncer",
+  "Backup file": "Fichier de sauvegarde",
+  "Bring your settings back from a backup file.": "Restaure tes réglages depuis un fichier de sauvegarde.",
+  "Change password": "Changer le mot de passe",
+  "Check for updates once a day": "Chercher les mises à jour une fois par jour",
+  "Check now": "Vérifier maintenant",
+  "Current password": "Mot de passe actuel",
+  "Download backup": "Télécharger la sauvegarde",
+  "Export settings": "Exporter les réglages",
+  "Hosting guide ↗": "Guide d'hébergement ↗",
+  "How you reach Art Frames, your password, updates and backups.": "Comment joindre Art Frames, ton mot de passe, les mises à jour et les sauvegardes.",
+  "If": "Si",
+  "Import backup": "Importer la sauvegarde",
+  "Import replaces the settings of every TV. Art Frames keeps a copy of the current settings first.": "L'import remplace les réglages de toutes les TV. Art Frames garde d'abord une copie des réglages actuels.",
+  "Import settings": "Importer des réglages",
+  "Include private values: TV pairings, sensor keys and layout keys": "Inclure les valeurs privées : appairages des TV, clés des capteurs et des vues",
+  "Open on another device": "Ouvrir sur un autre appareil",
+  "Other devices on your network can use it too.": "Les autres appareils de ton réseau peuvent aussi l'utiliser.",
+  "Other devices use the same address with the server's network address in place of": "Les autres appareils utilisent la même adresse, avec l'adresse réseau du serveur à la place de",
+  "Password": "Mot de passe",
+  "Save your settings to a file. Keep it somewhere other than the server.": "Enregistre tes réglages dans un fichier. Garde-le ailleurs que sur le serveur.",
+  "Scan the code with a phone's camera.": "Scanne le code avec l'appareil photo d'un téléphone.",
+  "Sign out": "Se déconnecter",
+  "Sign out everywhere": "Se déconnecter partout",
+  "Sign out everywhere ends the sign-in on every phone, tablet and computer, this one too.": "« Se déconnecter partout » met fin à la connexion sur chaque téléphone, tablette et ordinateur, y compris celui-ci.",
+  "The check asks GitHub for the newest version number. It sends nothing about you, your TVs or your settings.": "La vérification demande à GitHub le numéro de la dernière version. Elle n'envoie rien sur toi, tes TV ou tes réglages.",
+  "The demo has no password.": "La démo n'a pas de mot de passe.",
+  "The file holds every TV, schedule and layout setting, and the TV IP addresses. It never holds your password or your artwork.": "Le fichier contient tous les réglages des TV, des plannings et des vues, ainsi que les adresses IP des TV. Il ne contient jamais ton mot de passe ni tes œuvres.",
+  "The last check could not reach GitHub. Art Frames tries again tomorrow.": "La dernière vérification n'a pas pu joindre GitHub. Art Frames réessaiera demain.",
+  "To open it from other devices, start Art Frames with": "Pour l'ouvrir depuis d'autres appareils, démarre Art Frames avec",
+  "Updates": "Mises à jour",
+  "Use this address on a phone, tablet or computer on your home network.": "Utilise cette adresse sur un téléphone, une tablette ou un ordinateur de ton réseau.",
+  "What's new ↗": "Nouveautés ↗",
+  "With them, TVs don't ask to pair again. Keep that file as safe as a password.": "Avec elles, les TV ne redemandent pas d'appairage. Garde ce fichier aussi précieusement qu'un mot de passe.",
+  "You use": "Tu utilises",
+  "Your password comes from a file on the server. To change it, change the file, then restart Art Frames.": "Ton mot de passe vient d'un fichier sur le serveur. Pour le changer, modifie le fichier, puis redémarre Art Frames.",
+  "does not open, use the number address: some networks block .local names.": "ne s'ouvre pas, utilise l'adresse IP : certains réseaux bloquent les noms .local.",
+  "now.": "maintenant.",
+  "sets this switch.": "règle cet interrupteur.",
+  "Art Frames looks for TVs on your network. Choose yours.": "Art Frames cherche les TV de ton réseau. Choisis la tienne.",
+  "Change the address": "Changer l'adresse",
+  "Choose what it shows": "Choisis ce qu'elle affiche",
+  "Find TVs fills in the name the TV reports.": "« Rechercher des TV » remplit le nom indiqué par la TV.",
+  "Find the TV": "Trouver la TV",
+  "It shows the starter website. Install layouts to choose what it shows.": "Elle affiche le site de départ. Installe des vues pour choisir ce qu'elle affiche.",
+  "Next, choose what it shows. A plan sets the schedule for you.": "Ensuite, choisis ce qu'elle affiche. Un modèle règle le planning pour toi.",
+  "Pair": "Appairer",
+  "Select Pair. Then select Allow on the TV within 30 seconds.": "Sélectionne Appairer. Puis sélectionne Autoriser sur la TV dans les 30 secondes.",
+  "Three steps. Keep the TV on while you set it up.": "Trois étapes. Garde la TV allumée pendant la configuration.",
+  "Add the setting": "Ajoute le réglage",
+  "Forgot the password?": "Mot de passe oublié ?",
+  "It is in your Art Frames password file on the server, for example": "Il se trouve dans le fichier de mot de passe d'Art Frames sur le serveur, par exemple",
+  "Sign in": "Se connecter",
+  "Sign in to Art Frames": "Se connecter à Art Frames",
+  "Sign in · Art Frames": "Connexion · Art Frames",
+  "This device stays signed in for 30 days after each visit.": "Cet appareil reste connecté 30 jours après chaque visite.",
+  "You signed out on every device.": "Tu t'es déconnecté sur tous les appareils.",
+  "You signed out on this device.": "Tu t'es déconnecté sur cet appareil.",
+  "to Art Frames, then restart it. The log shows a new setup code, and you create a new password. Your TVs and settings stay as they are. Then remove the setting: each start with it resets the password again.": "à Art Frames, puis redémarre-le. Le journal affiche un nouveau code de configuration et tu crées un nouveau mot de passe. Tes TV et tes réglages restent tels quels. Retire ensuite le réglage : chaque démarrage avec lui réinitialise à nouveau le mot de passe.",
+  ", and how it looks on each. A TV that does not show it yet keeps these for later": ", et son apparence sur chacune. Une TV qui ne l'affiche pas encore garde ces réglages pour plus tard",
+  "Art Frames keeps it private and never shows it again.": "Art Frames la garde privée et ne l'affiche plus jamais.",
+  "Every TV that shows": "Chaque TV qui affiche",
+  "Learn more": "En savoir plus",
+  "Needs setup.": "À configurer.",
+  "Not in its schedule": "Pas dans son planning",
+  "Not on any TV yet": "Sur aucune TV pour l'instant",
+  "On each TV": "Sur chaque TV",
+  "Open Health": "Ouvrir Santé",
+  "Replace": "Remplacer",
+  "Schedule ›": "Planning ›",
+  "Settings": "Réglages",
+  "Shows a custom website": "Affiche un site personnalisé",
+  "Turn on JavaScript to add or remove items.": "Active JavaScript pour ajouter ou supprimer des éléments.",
+  "on each TV": "sur chaque TV",
+  "uses these.": "utilise ceux-ci.",
+  "Saved": "Enregistré",
+  "SMK – Statens Museum for Kunst (Copenhague)": "SMK – Statens Museum for Kunst (Copenhague)"
+ },
+ "patterns": [
+  [
+   "Customize {a}…",
+   "Personnaliser {a}…"
+  ],
+  [
+   "Each layout refreshes every {a}.",
+   "Chaque vue s'actualise toutes les {a}."
+  ],
+  [
+   "Install a layout to choose what {a} shows.",
+   "Installe une vue pour choisir ce qu'affiche {a}."
+  ],
+  [
+   "Next: {a}.",
+   "Ensuite : {a}."
+  ],
+  [
+   "No layouts are installed, so {a} shows the starter website.",
+   "Aucune vue n'est installée : {a} affiche le site de départ."
+  ],
+  [
+   "Schedule · {a}",
+   "Planning · {a}"
+  ],
+  [
+   "Sensor: turns the TV on when someone comes in, {a}–{b}.",
+   "Capteur : allume la TV quand quelqu'un entre, {a}–{b}."
+  ],
+  [
+   "Timeline of {a}",
+   "Frise de {a}"
+  ],
+  [
+   "Turn-on time: {a}",
+   "Heure d'allumage : {a}"
+  ],
+  [
+   "Where two or more layouts share a time, they take turns every {a}.",
+   "Quand plusieurs vues partagent un créneau, elles alternent toutes les {a}."
+  ],
+  [
+   "Your older time rules used different speeds. Layouts now take turns at one speed on every day: every {a}.",
+   "Tes anciennes règles horaires utilisaient des vitesses différentes. Les vues alternent désormais à la même vitesse tous les jours : toutes les {a}."
+  ],
+  [
+   "{a} (not installed)",
+   "{a} (non installée)"
+  ],
+  [
+   "{a} shows your custom website all the time. Blocks on the timeline work only with layouts.",
+   "{a} affiche ton site personnalisé en permanence. Les blocs de la frise ne fonctionnent qu'avec des vues."
+  ],
+  [
+   "{a} uses every day's plan.",
+   "{a} utilise le planning de tous les jours."
+  ],
+  [
+   "{a} uses its own website settings, so it refreshes every {b}.",
+   "{a} utilise ses propres réglages de site : elle s'actualise donc toutes les {b}."
+  ],
+  [
+   "Art Frames sends a picture when {a} is on in Art Mode.",
+   "Art Frames envoie une image quand {a} est allumée en mode Art."
+  ],
+  [
+   "Pair {a} to show pictures on it.",
+   "Appaire {a} pour y afficher des images."
+  ],
+  [
+   "Preview of {a}",
+   "Aperçu de {a}"
+  ],
+  [
+   "Sent {a} · {b}",
+   "Envoyée {a} · {b}"
+  ],
+  [
+   "Show now: holding {a}",
+   "Afficher maintenant : garde {a}"
+  ],
+  [
+   "Switches to {a} at {b}",
+   "Passe à {a} à {b}"
+  ],
+  [
+   "Switches to {a} in {b}",
+   "Passe à {a} dans {b}"
+  ],
+  [
+   "The last picture Art Frames sent to {a}",
+   "La dernière image qu'Art Frames a envoyée à {a}"
+  ],
+  [
+   "The picture of {a} that {b} shows",
+   "L'image de {a} affichée par {b}"
+  ],
+  [
+   "The schedule waits {a}.",
+   "Le planning est en pause {a}."
+  ],
+  [
+   "The schedule's layouts are not installed, so {a} shows {b}.",
+   "Les vues du planning ne sont pas installées : {a} affiche donc {b}."
+  ],
+  [
+   "What {a} showed at the last check",
+   "Ce qu'affichait {a} lors de la dernière vérification"
+  ],
+  [
+   "What {a} shows",
+   "Ce qu'affiche {a}"
+  ],
+  [
+   "{a} Checked {b}.",
+   "{a} Vérifiée {b}."
+  ],
+  [
+   "Show on {a}",
+   "Afficher sur {a}"
+  ],
+  [
+   "Show {a} now",
+   "Afficher {a} maintenant"
+  ],
+  [
+   "· switched {a}",
+   "· changée {a}"
+  ],
+  [
+   "(based on {a})",
+   "(d'après {a})"
+  ],
+  [
+   "({a} at the last check)",
+   "({a} lors de la dernière vérification)"
+  ],
+  [
+   "Add point for {a}",
+   "Ajouter un point pour {a}"
+  ],
+  [
+   "Brightness of point {a}",
+   "Luminosité du point {a}"
+  ],
+  [
+   "Connected through the {a}.",
+   "Connecté via {a}."
+  ],
+  [
+   "Reset to {a}",
+   "Revenir à {a}"
+  ],
+  [
+   "Room light in lux, on a log scale. Brightness {a} to {b}.",
+   "Lumière de la pièce en lux, échelle logarithmique. Luminosité {a} à {b}."
+  ],
+  [
+   "Room light now: {a}.",
+   "Lumière de la pièce actuellement : {a}."
+  ],
+  [
+   "Room light of point {a}",
+   "Lumière de la pièce du point {a}"
+  ],
+  [
+   "Sensor · {a}",
+   "Capteur · {a}"
+  ],
+  [
+   "The TV turns itself off about {a} min later, with its own Sleep After timer. The sensor turns it back on when someone comes in, during the set hours.",
+   "La TV s'éteint d'elle-même environ {a} min plus tard, avec sa propre minuterie de veille. Le capteur la rallume quand quelqu'un entre, pendant les horaires définis."
+  ],
+  [
+   "The ring shows now: {a}.",
+   "L'anneau indique maintenant : {a}."
+  ],
+  [
+   "The sensor is {a}.",
+   "Le capteur est {a}."
+  ],
+  [
+   "You set the brightness to {a} on the TV at {b} lux.",
+   "Tu as réglé la luminosité à {a} sur la TV à {b} lux."
+  ],
+  [
+   "and pairs it with the room light now ({a}).",
+   "et l'associe à la lumière actuelle de la pièce ({a})."
+  ],
+  [
+   "{a} was set before Art Frames read this TV.",
+   "{a} a été réglé avant qu'Art Frames lise cette TV."
+  ],
+  [
+   "Art Frames {a} is out.",
+   "Art Frames {a} est disponible."
+  ],
+  [
+   "At least {a} characters.",
+   "Au moins {a} caractères."
+  ],
+  [
+   "QR code for {a}",
+   "Code QR pour {a}"
+  ],
+  [
+   "You have the newest version, {a}.",
+   "Tu as la dernière version, {a}."
+  ],
+  [
+   "You have {a}.",
+   "Tu as {a}."
+  ],
+  [
+   "Open {a}",
+   "Ouvrir {a}"
+  ],
+  [
+   "Set up · {a}",
+   "Configuration · {a}"
+  ],
+  [
+   "{a} is paired",
+   "{a} est appairée"
+  ],
+  [
+   "Add the {a} to make a preview.",
+   "Ajoute {a} pour créer un aperçu."
+  ],
+  [
+   "Add {a}",
+   "Ajouter {a}"
+  ],
+  [
+   "Art Frames refreshes layouts every {a}, so {b} changes at most that often.",
+   "Art Frames actualise les vues toutes les {a} : {b} change donc au plus à cette fréquence."
+  ],
+  [
+   "Latest preview of {a}",
+   "Dernier aperçu de {a}"
+  ],
+  [
+   "Make a preview to see {a}.",
+   "Crée un aperçu pour voir {a}."
+  ],
+  [
+   "New {a}",
+   "Nouveau : {a}"
+  ],
+  [
+   "Paste your {a}",
+   "Colle ta valeur {a}"
+  ],
+  [
+   "Preview on {a}",
+   "Aperçu sur {a}"
+  ],
+  [
+   "Refresh every {a}",
+   "Actualiser toutes les {a}"
+  ],
+  [
+   "Remove the saved {a}?",
+   "Supprimer la valeur enregistrée {a} ?"
+  ],
+  [
+   "Remove {a}",
+   "Supprimer {a}"
+  ],
+  [
+   "See {a} with {b}'s options. A preview is not on the TV yet.",
+   "Vois {a} avec les options de {b}. Un aperçu n'est pas encore sur la TV."
+  ],
+  [
+   "The TVs whose schedule shows {a}",
+   "Les TV dont le planning affiche {a}"
+  ],
+  [
+   "Use on {a}…",
+   "Utiliser sur {a}…"
+  ],
+  [
+   "on {a}",
+   "sur {a}"
+  ],
+  [
+   "the saved {a}",
+   "la valeur enregistrée {a}"
+  ],
+  [
+   "{a} has no settings.",
+   "{a} n'a pas de réglages."
+  ],
+  [
+   "{a} stops until you add it again.",
+   "{a} s'arrête jusqu'à ce que tu l'ajoutes à nouveau."
+  ],
+  [
+   "Show on {a} now",
+   "Afficher sur {a} maintenant"
+  ],
+  [
+   "Art Frames turns {a} on in Art Mode at this time, {b}.",
+   "Art Frames allume {a} en mode Art à cette heure, {b}."
+  ],
+  [
+   "Art Frames turns {a} on at set times, {b}.",
+   "Art Frames allume {a} à heures fixes, {b}."
+  ],
+  [
+   "How {a} looks in Art Mode.",
+   "Le rendu de {a} en mode Art."
+  ]
+ ]
+}

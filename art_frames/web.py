@@ -43,6 +43,7 @@ from . import (
     apps,
     artwork,
     auth,
+    i18n,
     names,
     picture_looks,
     rotation,
@@ -117,7 +118,7 @@ BROKEN_PASSWORD = ("Art Frames cannot read its saved password: auth.json in the 
                    "Start Art Frames with ART_FRAMES_RESET_PASSWORD=1, then create a new password with the "
                    "setup code from the log. Your TVs and settings stay as they are.")
 # The files signin.html loads before the browser signs in: the only static files served without a password.
-SIGNIN_FILES = frozenset({"style.css", "favicon.svg", "Inter-Regular.ttf", "Inter-SemiBold.ttf"})
+SIGNIN_FILES = frozenset({"style.css", "favicon.svg", "Inter-Regular.ttf", "Inter-SemiBold.ttf", "i18n.js"})
 SESSION_DAYS = 30  # a sign-in lasts this long after the last visit
 # The main TV and Config.displays (at most 7).
 MAX_TVS = 8
@@ -240,6 +241,8 @@ def tight_span(start, end):
     if (start, end) == ("00:00", "24:00"):
         return "All day"
     (one, half), (two, other) = short_time(start), short_time(end)
+    if not half and not other:  # 24-hour times
+        return f"{one}–{two}"
     return f"{one}–{two} {half}" if half == other else f"{one} {half}–{two} {other}"
 
 
@@ -488,7 +491,7 @@ def scheduler_alive(displays):
 def clock(value):
     """A stored 24-hour "HH:MM" as "7:00 AM"."""
     hour, minute = (int(part) for part in value.split(":"))
-    return f"{hour % 12 or 12}:{minute:02d} {'AM' if hour < 12 else 'PM'}"
+    return i18n.time_of_day(hour % 24, minute)
 
 
 def panel_notes(place):
@@ -1004,6 +1007,10 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
                 and signin.check(credentials.password or ""))
 
     @app.before_request
+    def language():
+        i18n.set_current(i18n.pick(request.cookies.get(i18n.COOKIE)))
+
+    @app.before_request
     def access():
         # A request Flask could not route (an untrusted host, a bad address) gets Flask's plain 400.
         # Nothing below may build a URL for it.
@@ -1014,7 +1021,7 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         if lan_hosts and not host_allowed(request.host, hosts):
             abort(400, HOST_REFUSED)
         # The sign-in page needs its stylesheet, fonts and icon before the browser signs in. Only those are public.
-        if request.path == "/health" or (
+        if request.path == "/health" or request.endpoint in ("i18n_catalog", "set_language") or (
                 request.endpoint == "static" and (request.view_args or {}).get("filename") in SIGNIN_FILES):
             return None
         if not demo:
@@ -1159,6 +1166,46 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         if endpoint not in {"static", "health"} and "screen" in g:
             values.setdefault("tv", g.screen.id)
 
+    @app.get("/i18n/<lang>.json")
+    def i18n_catalog(lang):
+        if lang not in i18n.LANGUAGES:
+            abort(404)
+        return i18n.client_catalog(lang)
+
+    @app.get("/language/<lang>")
+    def set_language(lang):
+        """The language switch in the sidebar: a cookie for this browser, then back to the page."""
+        if lang not in i18n.LANGUAGES:
+            abort(404)
+        back = request.args.get("next", "")
+        back = back if back.startswith("/") and not back.startswith("//") else "/"
+        response = redirect(back)
+        response.set_cookie(i18n.COOKIE, lang, max_age=10 * 365 * 86400, samesite="Lax", httponly=True)
+        return response
+
+    @app.get("/i18n/missing.txt")
+    def i18n_missing():
+        """The English texts this server showed without a translation since it started (for the catalog)."""
+        lang = i18n.pick(request.cookies.get(i18n.COOKIE))
+        return "\n".join(i18n.missing(lang)) + "\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+    @app.after_request
+    def translate(response):
+        lang = i18n.pick(request.cookies.get(i18n.COOKIE))
+        if (lang == "en" or response.direct_passthrough or response.mimetype != "text/html"
+                or response.status_code in (204, 304)):
+            return response
+        try:
+            markup = response.get_data(as_text=True)
+            markup = i18n.page(markup, lang)
+            script = (f'<script src="{url_for("static", filename="i18n.js")}" data-lang="{lang}" '
+                      f'data-catalog="{url_for("i18n_catalog", lang=lang)}"></script>')
+            markup = markup.replace("</head>", script + "</head>", 1)
+            response.set_data(markup)
+        except Exception as error:  # a translation never breaks a page
+            app.logger.warning("The page could not be translated: %s", error)
+        return response
+
     @app.after_request
     def headers(response):
         response.headers.update(
@@ -1169,7 +1216,8 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
                 # The tile image URL carries its SHA-256, so its content never changes.
                 "Cache-Control": "private, max-age=86400, immutable" if request.endpoint == "sent_image" and response.status_code == 200 else "no-store",
                 "Content-Security-Policy": "default-src 'self'; style-src 'self'; script-src 'self'; "
-                "img-src 'self' https://images.metmuseum.org https://www.artic.edu https://openaccess-cdn.clevelandart.org; "
+                "img-src 'self' https://images.metmuseum.org https://www.artic.edu https://openaccess-cdn.clevelandart.org "
+                "https://iip.smk.dk https://iip-thumb.smk.dk; "
                 "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
             }
         )

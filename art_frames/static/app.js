@@ -898,18 +898,26 @@ const timelineMath = (() => {
   // Where a dropped layout's 2-hour block starts: at the pointer, snapped, and inside the day.
   const dropStart = (minute) => clamp(snap(minute), 0, DAY - NEW_BLOCK);
   // web.span_text: "7:00 to 9:00 AM", "10:00 PM to 12:00 AM", "all day".
+  // Fork: pages in another language than English (<html lang>) use 24-hour times, as the server does.
+  const hours24 = () => typeof document !== 'undefined' && document.documentElement.lang && document.documentElement.lang !== 'en';
   const twelve = (minute) => {
     const hour = Math.floor(minute / 60) % 24;
     return [`${hour % 12 || 12}:${String(minute % 60).padStart(2, '0')}`, hour < 12 ? 'AM' : 'PM'];
   };
+  const h24 = (minute, short) => {
+    const hour = minute === DAY ? 24 : Math.floor(minute / 60) % 24, rest = minute % 60;
+    return short ? `${hour}h${rest ? String(rest).padStart(2, '0') : ''}` : `${String(hour).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
+  };
   const spanText = (start, end) => {
     if (start === 0 && end === DAY) return 'all day';
+    if (hours24()) return `${h24(start)} to ${h24(end)}`;
     const [one, half] = twelve(start), [two, other] = twelve(end);
     return half === other ? `${one} to ${two} ${half}` : `${one} ${half} to ${two} ${other}`;
   };
   // web.tight_span, a block's label: "6–9 AM", "11:30 AM–1 PM", "All day".
   const tightSpan = (start, end) => {
     if (start === 0 && end === DAY) return 'All day';
+    if (hours24()) return `${h24(start, true)}–${h24(end, true)}`;
     const [one, half] = twelve(start), [two, other] = twelve(end);
     const short = (value) => value.replace(/:00$/, '');
     return half === other ? `${short(one)}–${short(two)} ${half}` : `${short(one)} ${half}–${short(two)} ${other}`;

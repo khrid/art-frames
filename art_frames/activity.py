@@ -11,6 +11,8 @@ from __future__ import annotations
 import hashlib
 from datetime import timedelta
 
+from . import i18n
+
 # Status in words, with a tone the page shows as a colored dot. The words always show.
 STATUS = {
     "queued": ("Waiting", "waiting"),
@@ -35,12 +37,12 @@ def when(moment, now):
     moment and now are aware datetimes; the day comes from moment's own timezone.
     """
     now = now.astimezone(moment.tzinfo)
-    clock = f"{moment.hour % 12 or 12}:{moment.minute:02d} {'AM' if moment.hour < 12 else 'PM'}"
+    clock = i18n.time_of_day(moment.hour, moment.minute)
     if moment.date() == now.date():
         return clock
     if moment.date() == now.date() - timedelta(days=1):
         return f"yesterday {clock}"
-    return f"{moment:%b} {moment.day}, {clock}"
+    return f"{i18n.short_day(moment)}, {clock}"
 
 
 def _line(entries, *, key=None):

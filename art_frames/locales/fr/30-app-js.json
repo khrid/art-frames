@@ -1,0 +1,29 @@
+{
+  "exact": {
+    "Activity could not be loaded. Art Frames tries again.": "Impossible de charger l'activité. Art Frames réessaie.",
+    "Activity could not be updated. Art Frames tries again.": "Impossible de mettre à jour l'activité. Art Frames réessaie.",
+    "Activity failed": "Échec de l'activité",
+    "Check the name, then select Add TV.": "Vérifie le nom, puis sélectionne « Ajouter une TV ».",
+    "Check the name, then select Next.": "Vérifie le nom, puis sélectionne Suivant.",
+    "Copied": "Copié",
+    "Couldn’t save your changes. Please retry.": "Impossible d'enregistrer tes modifications. Réessaie.",
+    "No matching timezone. Try a city, an abbreviation such as EST, or an IANA name.": "Aucun fuseau horaire correspondant. Essaie une ville, une abréviation comme CET, ou un nom IANA.",
+    "Preparing your preview…": "Préparation de l'aperçu…",
+    "Preview failed": "Échec de l'aperçu",
+    "Queued. Your preview starts when the TV is free.": "En file d'attente. Ton aperçu démarre quand la TV est libre.",
+    "Retry saving →": "Réessayer l'enregistrement →",
+    "Save failed": "Échec de l'enregistrement",
+    "Select and copy it": "Sélectionne-le et copie-le",
+    "The command could not be cancelled. Try again.": "La commande n'a pas pu être annulée. Réessaie.",
+    "The preview could not be completed. Check your connection and the layout’s settings, then try again.": "L'aperçu n'a pas pu aboutir. Vérifie ta connexion et les réglages de la vue, puis réessaie.",
+    "The saved preview changed or could not load. Make a new preview, then show it.": "L'aperçu enregistré a changé ou n'a pas pu se charger. Crée un nouvel aperçu, puis affiche-le.",
+    "Your preview is still queued or running. Open Activity to follow it.": "Ton aperçu est encore en attente ou en cours. Ouvre Activité pour le suivre.",
+    "Next": "Suivant"
+  },
+  "patterns": [
+    ["Waiting for your {a}’s data… Your preview will update automatically.", "En attente des données de {a}… Ton aperçu se mettra à jour automatiquement."],
+    ["You have unsaved changes in \"{a}\". Leave them unsaved?", "Tu as des modifications non enregistrées dans « {a} ». Les abandonner ?"],
+    ["Your {a} is still preparing data. Check its settings and try again.", "{a} prépare encore ses données. Vérifie ses réglages et réessaie."],
+    ["{a}. Save to apply your changes.", "{a}. Enregistre pour appliquer tes modifications."]
+  ]
+}
