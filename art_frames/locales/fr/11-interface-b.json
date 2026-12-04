@@ -231,7 +231,8 @@
   "Turn on JavaScript to add or remove items.": "Active JavaScript pour ajouter ou supprimer des éléments.",
   "on each TV": "sur chaque TV",
   "uses these.": "utilise ceux-ci.",
-  "Saved": "Enregistré"
+  "Saved": "Enregistré",
+  "SMK – Statens Museum for Kunst (Copenhague)": "SMK – Statens Museum for Kunst (Copenhague)"
  },
  "patterns": [
   [
@@ -541,6 +542,10 @@
   [
    "Art Frames turns {a} on at set times, {b}.",
    "Art Frames allume {a} à heures fixes, {b}."
+  ],
+  [
+   "How {a} looks in Art Mode.",
+   "Le rendu de {a} en mode Art."
   ]
  ]
 }
