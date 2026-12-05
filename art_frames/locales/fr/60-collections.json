@@ -1,0 +1,69 @@
+{
+ "exact": {
+  "Collections": "Collections",
+  "Ready-made collections of public-domain works. Each import adds new works to your artwork.": "Des collections prêtes à l'emploi, d'œuvres du domaine public. Chaque import ajoute de nouvelles œuvres à ta collection.",
+  "The page updates by itself. You can leave it: the import goes on.": "La page se met à jour toute seule. Tu peux la quitter : l'import continue.",
+  "See your artwork": "Voir tes œuvres",
+  "Number of works": "Nombre d'œuvres",
+  "Import": "Importer",
+  "Works come from Wikimedia Commons (through Wikidata) and the Art Institute of Chicago. Art Frames keeps only works in the public domain in Switzerland, 70 years after the painter's death, and sizes at least 1200 pixels wide.": "Les œuvres viennent de Wikimedia Commons (via Wikidata) et de l'Art Institute of Chicago. Art Frames ne garde que les œuvres du domaine public en Suisse, 70 ans après la mort du peintre, d'au moins 1200 pixels de large.",
+  "Swiss painters": "Peintres suisses",
+  "Hodler, Anker, Vallotton, Segantini, Calame, Ritz… Alps, lakes and Valais.": "Hodler, Anker, Vallotton, Segantini, Calame, Ritz… Alpes, lacs et Valais.",
+  "Landscapes": "Paysages",
+  "Landscape paintings from many museums.": "Des paysages de nombreux musées.",
+  "Seascapes": "Marines",
+  "Seas, harbours and ships.": "Mers, ports et bateaux.",
+  "Still lifes": "Natures mortes",
+  "Fruit, flowers and tables.": "Fruits, fleurs et tables dressées.",
+  "Japanese prints": "Estampes japonaises",
+  "Hokusai, Hiroshige, Utamaro and others, from the Art Institute of Chicago.": "Hokusai, Hiroshige, Utamaro et d'autres, de l'Art Institute of Chicago.",
+  "Winter": "Hiver",
+  "Snow, ice and skaters.": "Neige, glace et patineurs.",
+  "Christmas": "Noël",
+  "Nativities and the Magi, for December.": "Nativités et Rois mages, pour décembre.",
+  "Spring": "Printemps",
+  "Blossom and orchards.": "Floraisons et vergers.",
+  "Summer": "Été",
+  "Harvests, fields and bathers.": "Moissons, champs et baigneurs.",
+  "Autumn": "Automne",
+  "Autumn woods and grape harvests.": "Forêts d'automne et vendanges.",
+  "Cities": "Villes",
+  "Flowers": "Fleurs",
+  "Animals": "Animaux",
+  "Portraits": "Portraits",
+  "Maps": "Cartes",
+  "Other works": "Autres œuvres",
+  "Themes and season": "Thèmes et saison",
+  "Set by you.": "Choisis par toi.",
+  "Found from the title and artist. Change them if they are wrong.": "Déduits du titre et de l'artiste. Corrige-les s'ils sont faux.",
+  "Save themes →": "Enregistrer les thèmes →",
+  "Favour works of the season": "Favoriser les œuvres de saison",
+  "Snow in winter, blossom in spring, Nativities from December to Epiphany. Works of another season wait for theirs.": "La neige en hiver, les floraisons au printemps, les Nativités de décembre à l'Épiphanie. Les œuvres d'une autre saison attendent la leur.",
+  "Themes": "Thèmes",
+  "Pick only works of these themes. None ticked: all works.": "Ne choisir que des œuvres de ces thèmes. Aucun coché : toutes les œuvres.",
+  "An import is already running. Wait until it ends.": "Un import est déjà en cours. Attends qu'il se termine.",
+  "Choose a collection and a number of works": "Choisis une collection et un nombre d'œuvres",
+  "No new work was found. Try another collection.": "Aucune nouvelle œuvre trouvée. Essaie une autre collection.",
+  "The source could not be reached. Try again later.": "La source est injoignable. Réessaie plus tard.",
+  "Unknown artist": "Artiste inconnu",
+  "Untitled": "Sans titre"
+ },
+ "patterns": [
+  [
+   "Importing: {a:n} of {b:n} works…",
+   "Import en cours : {a} sur {b} œuvres…"
+  ],
+  [
+   "{a:n} new works added.",
+   "{a} nouvelles œuvres ajoutées."
+  ],
+  [
+   "{a:n} skipped.",
+   "{a} ignorées (image introuvable)."
+  ],
+  [
+   "{a:n} works",
+   "{a} œuvres"
+  ]
+ ]
+}

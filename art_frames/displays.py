@@ -42,7 +42,8 @@ def thread_stacks():
 
 class DisplayLibrary:
     # Shared catalog access only. Any state-reading method must be namespaced below.
-    SHARED = frozenset({"add", "all", "get", "path_for", "presentation", "update", "root", "images", "path"})
+    SHARED = frozenset({"add", "all", "get", "path_for", "presentation", "update", "root", "images", "path",
+                        "set_tags", "add_tags"})
 
     def __init__(self, library, display_id):
         self.library, self.display_id = library, display_id
@@ -52,8 +53,8 @@ class DisplayLibrary:
             raise AttributeError(f"{name} is not shared between TVs")
         return getattr(self.library, name)
 
-    def choose(self, day, order="shuffle"):
-        return self.library.choose(day, order, display_id=self.display_id)
+    def choose(self, day, order="shuffle", picks=None):
+        return self.library.choose(day, order, display_id=self.display_id, picks=picks)
 
     def state(self, key, default=None):
         if key.startswith("art_revision:"):

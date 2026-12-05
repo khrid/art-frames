@@ -33,7 +33,7 @@ def todays(cfg, library, now):
     """The day's artwork row for this TV (a DisplayLibrary picks per TV), or None: none included, or turned off."""
     if not cfg.art.enabled:
         return None
-    return library.choose(art_day(cfg, now), cfg.art.order)
+    return library.choose(art_day(cfg, now), cfg.art.order, picks=cfg.art.picks())
 
 
 def revision(cfg, library, now):

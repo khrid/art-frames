@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from urllib.parse import quote, urlencode, urlsplit
 
+from . import wikidata
 from .network import FetchError, fetch, get_json
 
 MET_API = "https://collectionapi.metmuseum.org/public/collection"
@@ -24,12 +25,14 @@ PROVIDERS = {
     "met": "The Metropolitan Museum of Art",
     "artic": "Art Institute of Chicago",
     "smk": "SMK – Statens Museum for Kunst (Copenhague)",
+    "wikidata": "Wikimedia Commons (Wikidata)",
 }
 COLLECTIONS = {
     "cleveland": "https://www.clevelandart.org/art/collection",
     "met": "https://www.metmuseum.org/art/collection",
     "artic": "https://www.artic.edu/collection",
     "smk": "https://open.smk.dk/",
+    "wikidata": "https://commons.wikimedia.org/wiki/Category:Paintings",
 }
 
 
@@ -37,6 +40,7 @@ COLLECTIONS = {
 class SearchPage:
     items: list[dict]
     has_more: bool = False
+    total: int | None = None
 
 
 def _cleveland(data):
@@ -118,6 +122,8 @@ def _id(value):
 
 
 def artwork(source: str, object_id):
+    if source == "wikidata":
+        return wikidata.artwork(object_id)
     if source == "smk":
         number = _smk_number(object_id)
         found = get_json(f"{SMK_API}/?{urlencode({'object_number': number, 'lang': 'en'})}", hosts=SMK_HOSTS)
@@ -169,6 +175,9 @@ def search(source: str, query: str, page: int = 1, *, artist=False):
     page = max(1, min(page, 100))
     if not query:
         return SearchPage([])
+    if source == "wikidata":
+        items, total = wikidata.search_page(f"{query}" if not artist else f'"{query}"', page)
+        return SearchPage(items, page * wikidata.PER_PAGE < min(total, 10_000), total)
     if source == "smk":
         params = urlencode(
             {
@@ -264,7 +273,8 @@ def search(source: str, query: str, page: int = 1, *, artist=False):
 
 def import_artwork(library, source: str, object_id):
     item = artwork(source, object_id)  # revalidate source metadata and rights server-side
-    hosts = {"met": MET_HOSTS, "artic": AIC_HOSTS, "cleveland": CMA_HOSTS, "smk": SMK_HOSTS}[source]
+    hosts = {"met": MET_HOSTS, "artic": AIC_HOSTS, "cleveland": CMA_HOSTS, "smk": SMK_HOSTS,
+             "wikidata": wikidata.HOSTS}[source]
     image = fetch(item.pop("image"), hosts=hosts)
     item.pop("thumb", None)
     return library.add(image, **item)

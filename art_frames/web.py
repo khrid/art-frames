@@ -55,9 +55,11 @@ from . import (
     timezones,
     tv_recovery,
 )
+from . import themes as art_themes
 from .activity import view as activity_lines
 from .activity import when as activity_time
 from .autobackup import AutoBackups
+from .collections import COUNTS, Collections, theme_choices
 from .config import (
     DAY_FULL_NAMES,
     DAY_KEYS,
@@ -930,6 +932,7 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         configs=configs, library=library, controller=controller, displays=displays, tv_discovery=TVDiscovery(), jobs=jobs,
         auth=signin, reach=reach, updates=updates,
         autobackup=AutoBackups(root, lambda: _backup_bytes(displays), forced=forced_setting(env("AUTO_BACKUP"))),
+        collections=Collections(library),
     )
     # The Sensor page and its control loop (sensor_web.py, sensor_control.py). __main__.py starts the loop.
     # sensor_web imports save_card from this module, so its blueprint is imported here, after this module loads.
@@ -2317,7 +2320,34 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         tv_photos = [{**item, "imported": item["content_id"] in imported} for item in photos.get("photos", [])
                      if (configs.root / "tv-photos" / f"{item['file']}.jpg").exists()]
         return render_template("gallery.html", artworks=library.all(), tv_photos=tv_photos,
-                               tv_photos_read=photos.get("read_at", ""))
+                               tv_photos_read=photos.get("read_at", ""), labels=art_themes.LABELS,
+                               themes_of=art_themes.parse)
+
+    # Fork: ready-made collections, and the theme and season tags of each work.
+    @app.get("/collections")
+    def collections_page():
+        hub = app.extensions["collections"]
+        return render_template("collections.html", collections=hub.view(), status=hub.status(), counts=COUNTS,
+                               labels=art_themes.LABELS)
+
+    @app.post("/collections/import")
+    def import_collection():
+        try:
+            count = int(request.form.get("count", "12"))
+            app.extensions["collections"].start(request.form.get("key", ""), count)
+        except ValueError as error:
+            flash(str(error) if str(error) in {"An import is already running. Wait until it ends.",
+                                               "Choose a collection and a number of works"} else
+                  "Choose a collection and a number of works", "error")
+        return redirect(url_for("collections_page"))
+
+    @app.post("/artwork/<art_id>/tags")
+    def artwork_tags(art_id):
+        def run():
+            library.set_tags(art_id, request.form.getlist("tags"))
+            return "Themes saved.", "success"
+        flash(*saved(run, request.endpoint))
+        return redirect(url_for("gallery", _anchor=f"art-{art_id}"))
 
     # Fork: the TV's own photos ("My Photos"), read as thumbnails, to import into the library.
     TV_PHOTO_WORDS = {
@@ -3457,7 +3487,8 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
             "timezone": {"timezone": shared.timezone},
             "refresh": {"refresh": shared.site.refresh_minutes},
             "artwork": {"enabled": shared.art.enabled, "order": shared.art.order, "change_at": shared.art.change_at,
-                        "sources": list(shared.art.sources), "supply": "art" in shared.site.providers},
+                        "sources": list(shared.art.sources), "supply": "art" in shared.site.providers,
+                        "themes": list(shared.art.themes), "seasonal": shared.art.seasonal},
             "website": {"path": shared.site.path, "entry": shared.site.entry,
                         "ready_selector": shared.site.ready_selector, "data": json.dumps(shared.site.data, indent=2)},
         }
@@ -3467,6 +3498,7 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
                 cards[edit["card"]] = edit["values"]
             errors[edit["card"]] = edit["error"]
         return render_template("household.html", cards=cards, errors=errors, own_site=own, shared=shared,
+                               theme_choices=theme_choices(),
                                household_apps=installed,
                                timezone_ok=bool(displays.get("main").library.state(TIMEZONE_OK))), code
 
@@ -3501,11 +3533,11 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         form = request.form
         values = {"enabled": "enabled" in form, "order": form.get("order", "shuffle"),
                   "change_at": form.get("change_at", ""), "sources": form.getlist("sources"),
-                  "supply": "supply" in form}
+                  "supply": "supply" in form, "themes": form.getlist("themes"), "seasonal": "seasonal" in form}
 
         def change(raw):
             raw["art"].update(enabled=values["enabled"], order=values["order"], change_at=values["change_at"],
-                              sources=values["sources"])
+                              sources=values["sources"], themes=values["themes"], seasonal=values["seasonal"])
             if "supply_shown" in form:  # only a website without installed layouts asks for artwork itself
                 raw["site"]["providers"] = ["art"] if values["supply"] else []
         def message():

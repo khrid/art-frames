@@ -4,7 +4,7 @@
 {% set crumbs = [('Artwork', url_for('gallery')), ('Find art', none)] %}
 {% block content %}
 {{ page_header('Artwork', 'Search public-domain museum collections. Works you add go to your artwork.') }}
-<nav class="tabs underline page-tabs" aria-label="Artwork"><a class="tab" href="{{ url_for('gallery') }}">Your artwork</a><a class="tab" href="{{ url_for('discover') }}" aria-current="page">Find art</a></nav>
+<nav class="tabs underline page-tabs" aria-label="Artwork"><a class="tab" href="{{ url_for('gallery') }}">Your artwork</a><a class="tab" href="{{ url_for('discover') }}" aria-current="page">Find art</a><a class="tab" href="{{ url_for('collections_page') }}">Collections</a></nav>
 <form method="get" class="card search-bar">
   <input type="hidden" name="tv" value="{{ screen_id }}">
   <label><span class="sr-only">Search artwork</span><input type="search" name="q" value="{{ query }}" placeholder="Monet, water lilies, a favorite place…" maxlength="120" required></label>

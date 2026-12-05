@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, page_header %}
+{% block title %}Collections{% endblock %}
+{% set crumbs = [('Artwork', url_for('gallery')), ('Collections', none)] %}
+{% block head %}{% if status.running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block content %}
+{{ page_header('Artwork', 'Ready-made collections of public-domain works. Each import adds new works to your artwork.') }}
+<nav class="tabs underline page-tabs" aria-label="Artwork"><a class="tab" href="{{ url_for('gallery') }}">Your artwork</a><a class="tab" href="{{ url_for('discover') }}">Find art</a><a class="tab" href="{{ url_for('collections_page') }}" aria-current="page">Collections</a></nav>
+{% if status %}<section class="card collection-status" role="status" aria-live="polite">
+  {% if status.running %}<p><strong>{{ status.name }}</strong> · <span>Importing: {{ status.done }} of {{ status.count }} works…</span></p><p class="small">The page updates by itself. You can leave it: the import goes on.</p>
+  {% elif status.error %}<p class="error">{{ status.name }}: {{ status.error }}</p>
+  {% else %}<p><strong>{{ status.name }}</strong> · <span>{{ status.done }} new works added.</span>{% if status.failed %} <span>{{ status.failed }} skipped.</span>{% endif %} <a href="{{ url_for('gallery') }}">See your artwork</a></p>{% endif %}
+</section>{% endif %}
+<div class="collection-grid">{% for item in collections %}<section class="card collection-card">
+  <h2>{{ item.name }}</h2><p class="small">{{ item.description }}</p>
+  <form class="inline-form" method="post" action="{{ url_for('import_collection') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ item.key }}">
+    <label><span class="sr-only">Number of works</span><select name="count">{% for count in counts %}<option value="{{ count }}" {% if count == 12 %}selected{% endif %}>{{ count }} works</option>{% endfor %}</select></label>
+    <button class="button sm" type="submit" {% if status.running %}disabled{% endif %}>Import</button></form>
+</section>{% endfor %}</div>
+<p class="small">Works come from Wikimedia Commons (through Wikidata) and the Art Institute of Chicago. Art Frames keeps only works in the public domain in Switzerland, 70 years after the painter's death, and sizes at least 1200 pixels wide.</p>
+{% endblock %}

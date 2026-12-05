@@ -1,0 +1,270 @@
+"""Fork: theme and season tags, Wikidata paintings and ready-made collections."""
+
+from datetime import date
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+
+from art_frames import collections, sources, themes, wikidata
+from art_frames.config import Art
+from art_frames.library import Library
+
+# --- Tags -----------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("title, artist, expected", [
+    ("Paysage d'hiver à Sion", "", {"landscape", "winter"}),
+    ("Winterlandschaft mit Schlittschuhläufern", "", {"landscape", "winter"}),
+    ("Still Life with Flowers", "", {"still_life", "flowers"}),
+    ("The Great Wave off Kanagawa", "Katsushika Hokusai", {"japanese_prints"}),
+    ("Le lac Léman", "Ferdinand Hodler", {"landscape", "swiss"}),
+    ("The Adoration of the Magi", "", {"christmas"}),
+    ("A Waterfall in a Rocky Landscape", "", {"landscape"}),  # "fall" alone would be autumn
+    ("Portrait of a Lady", "", {"portrait"}),
+    ("Harbour at Honfleur", "", {"seascape"}),
+])
+def test_tags_from_title_and_artist(title, artist, expected):
+    assert themes.tags_for(title, artist) == expected
+
+
+def test_tags_from_wikidata_genre_and_subjects():
+    assert themes.tags_for("Untitled", "", ["Q191163", "Q1311", "Q5"]) == {"landscape", "winter"}
+
+
+def test_seasons_and_christmas():
+    assert themes.season(date(2026, 12, 5)) == {"winter", "christmas"}
+    assert themes.season(date(2027, 1, 6)) == {"winter", "christmas"}
+    assert themes.season(date(2027, 1, 7)) == {"winter"}
+    assert themes.season(date(2027, 4, 1)) == {"spring"}
+    assert themes.season(date(2027, 10, 1)) == {"autumn"}
+
+
+def test_keep_rules():
+    winter, nativity, plain = {"landscape", "winter"}, {"christmas"}, set()
+    assert themes.keep(winter, themes=set(), current={"winter"})
+    assert not themes.keep(winter, themes=set(), current={"summer"})
+    assert not themes.keep(nativity, themes=set(), current={"winter"})
+    assert themes.keep(plain, themes=set(), current={"summer"})
+    assert themes.keep(winter, themes={"landscape"}, current=None)
+    assert not themes.keep(winter, themes={"portrait"}, current=None)
+    assert themes.keep(plain, themes={themes.OTHER}, current=None)
+    assert not themes.keep({"portrait"}, themes={themes.OTHER}, current=None)
+
+
+def test_art_settings_keep_known_themes_only():
+    art = Art(themes=["landscape", "nope", "landscape", "other"], seasonal=True)
+    assert art.themes == ["landscape", "other"]
+    assert art.picks() == {"themes": ["landscape", "other"], "seasonal": True}
+
+
+# --- Library --------------------------------------------------------------------------------------
+
+def test_library_tags_new_works_and_keeps_the_users_choice(library, image_bytes):
+    art_id = library.add(image_bytes, title="Snow in the Alps", tags="swiss")
+    assert themes.parse(library.get(art_id)["tags"]) == {"landscape", "winter", "swiss"}
+    library.set_tags(art_id, ["portrait", "bogus"])
+    art = library.get(art_id)
+    assert art["tags"] == "portrait" and art["tags_edited"] == 1
+    again = Library(library.root)  # the rules run again at start, but leave the user's tags
+    assert again.get(art_id)["tags"] == "portrait"
+    library.add_tags(art_id, ["summer"])
+    assert themes.parse(library.get(art_id)["tags"]) == {"portrait", "summer"}
+
+
+def test_existing_works_get_tags_at_start(library, image_bytes):
+    art_id = library.add(image_bytes, title="Still life")
+    with library.connection() as db:
+        db.execute("UPDATE artwork SET tags='' WHERE id=?", (art_id,))
+    assert Library(library.root).get(art_id)["tags"] == "still_life"
+
+
+def test_choice_keeps_to_themes(library, image_bytes):
+    portrait = library.add(image_bytes, title="Portrait of a man")
+    landscape = library.add(image_bytes, title="Mountain landscape")
+    picks = {"themes": ["landscape"], "seasonal": False}
+    assert {library.choose(f"2026-07-{day:02}", picks=picks)["id"] for day in range(1, 6)} == {landscape}
+    assert portrait
+    nothing = {"themes": ["maps"], "seasonal": False}  # no work fits: all works stay possible
+    assert library.choose("2026-07-10", picks=nothing) is not None
+
+
+def test_choice_follows_the_season(library, image_bytes):
+    snow = library.add(image_bytes, title="Snow at Martigny")
+    harvest = library.add(image_bytes, title="The Harvest")
+    nativity = library.add(image_bytes, title="The Nativity")
+    library.add(image_bytes, title="Untitled study")
+    picks = {"themes": [], "seasonal": True}
+    july = {library.choose(f"2026-07-{day:02}", picks=picks)["id"] for day in range(1, 29)}
+    assert snow not in july and nativity not in july and harvest in july
+    december = {library.choose(f"2026-12-{day:02}", picks=picks)["id"] for day in range(1, 29)}
+    assert harvest not in december and {snow, nativity} <= december
+
+
+# --- Wikidata -------------------------------------------------------------------------------------
+
+def claim(value, kind="wikibase-entityid"):
+    return {"mainsnak": {"snaktype": "value", "datavalue": {"value": value, "type": kind}}, "rank": "normal"}
+
+
+def painting(qid, title, painter="Q1", image="Hodler Lac.jpg", year="+1906", genre=None):
+    claims = {"P18": [claim(image, "string")], "P571": [claim({"time": f"{year}-00-00T00:00:00Z"}, "time")]}
+    if painter:
+        claims["P170"] = [claim({"id": painter})]
+    if genre:
+        claims["P136"] = [claim({"id": genre})]
+    return {"id": qid, "labels": {"fr": {"value": title}}, "claims": claims}
+
+
+PAINTER = {"id": "Q1", "labels": {"fr": {"value": "Ferdinand Hodler"}},
+           "claims": {"P570": [claim({"time": "+1918-05-19T00:00:00Z"}, "time")]}}
+ALIVE = {"id": "Q2", "labels": {"en": {"value": "A Living Painter"}}, "claims": {}}
+FREE = {"License": {"value": "pd"}, "LicenseShortName": {"value": "Public domain"}}
+
+
+class FakeWikimedia:
+    """Answers the three Wikimedia calls from in-memory items."""
+
+    def __init__(self, items, files, hits=None):
+        self.items, self.files, self.hits, self.calls = items, files, hits or list(items), []
+
+    def __call__(self, url, *, hosts):
+        assert hosts == wikidata.HOSTS
+        query = {key: values[0] for key, values in parse_qs(urlsplit(url).query).items()}
+        self.calls.append(query)
+        if query.get("list") == "search":
+            assert "haswbstatement:P31=Q3305213" in query["srsearch"]
+            return {"query": {"searchinfo": {"totalhits": 2500}, "search": [{"title": item} for item in self.hits]}}
+        if query.get("action") == "wbgetentities":
+            return {"entities": {key: self.items.get(key, {"id": key, "missing": ""}) for key in query["ids"].split("|")}}
+        titles = query["titles"].split("|")
+        return {"query": {"normalized": [{"from": t, "to": t.replace("_", " ")} for t in titles],
+                          "pages": [{"title": t.replace("_", " "), "imageinfo": [self.files[t.removeprefix("File:")]]}
+                                    for t in titles if t.removeprefix("File:") in self.files]}}
+
+
+def image(width=5000, license=FREE, mime="image/jpeg"):
+    return {"width": width, "mime": mime, "url": "https://upload.wikimedia.org/o.jpg",
+            "thumburl": "https://upload.wikimedia.org/t.jpg", "extmetadata": license}
+
+
+def test_wikidata_keeps_free_paintings_with_good_images(monkeypatch):
+    items = {"Q10": painting("Q10", "Le lac de Thoune", genre="Q191163"), "Q1": PAINTER,
+             "Q11": painting("Q11", "Recent", painter="Q2", image="b.jpg"), "Q2": ALIVE,
+             "Q12": painting("Q12", "Small", image="c.jpg"),
+             "Q13": painting("Q13", "Not free", image="d.jpg"),
+             "Q14": painting("Q14", "Anonymous old", painter=None, image="e.jpg", year="+1650"),
+             "Q15": painting("Q15", "Anonymous recent", painter=None, image="f.jpg", year="+1950")}
+    files = {"Hodler Lac.jpg": image(), "b.jpg": image(), "c.jpg": image(width=800),
+             "d.jpg": image(license={"License": {"value": "cc-by-sa-4.0"}, "Copyrighted": {"value": "True"}}),
+             "e.jpg": image(), "f.jpg": image()}
+    fake = FakeWikimedia(items, files, hits=["Q10", "Q11", "Q12", "Q13", "Q14", "Q15", "bad"])
+    monkeypatch.setattr(wikidata, "get_json", fake)
+    found, total = wikidata.search_page("Hodler")
+    assert total == 2500
+    assert [item["source_id"] for item in found] == ["Q10", "Q14"]
+    first = found[0]
+    assert first["title"] == "Le lac de Thoune" and first["artist"] == "Ferdinand Hodler" and first["year"] == "1906"
+    assert themes.parse(first["tags"]) == {"landscape", "swiss"}
+    assert "image" not in first and first["thumb"].startswith("https://upload.wikimedia.org/")
+    assert first["source_url"] == "https://www.wikidata.org/wiki/Q10"
+    assert found[1]["artist"] == "Unknown artist"
+
+
+def test_wikidata_painter_rules():
+    entity = painting("Q10", "x")
+    assert wikidata.free_painting(entity, {"Q1": PAINTER}, date(2026, 12, 5))
+    late = {"id": "Q1", "claims": {"P570": [claim({"time": "+1956-01-01T00:00:00Z"}, "time")]}}
+    assert not wikidata.free_painting(entity, {"Q1": late}, date(2026, 12, 5))  # free from 2027
+    assert wikidata.free_painting(entity, {"Q1": late}, date(2027, 1, 1))
+    assert not wikidata.free_painting(entity, {"Q1": ALIVE}, date(2026, 12, 5))
+
+
+def test_wikidata_import_goes_through_sources(monkeypatch, library, image_bytes):
+    items = {"Q10": painting("Q10", "Paysage d'hiver"), "Q1": PAINTER}
+    monkeypatch.setattr(wikidata, "get_json", FakeWikimedia(items, {"Hodler Lac.jpg": image()}))
+    fetched = []
+    monkeypatch.setattr(sources, "fetch", lambda url, hosts: fetched.append((url, hosts)) or image_bytes)
+    art_id = sources.import_artwork(library, "wikidata", "Q10")
+    art = library.get(art_id)
+    assert fetched == [("https://upload.wikimedia.org/t.jpg", wikidata.HOSTS)]
+    assert art["source"] == "wikidata" and art["source_id"] == "Q10"
+    assert themes.parse(art["tags"]) == {"landscape", "winter", "swiss"}
+    assert art["rights"] == wikidata.RIGHTS
+    with pytest.raises(ValueError):
+        sources.artwork("wikidata", "Q10|Q11")
+
+
+# --- Collections ----------------------------------------------------------------------------------
+
+class FakeSources:
+    def __init__(self, pages):
+        self.pages, self.searches, self.imported = pages, [], []
+
+    def search(self, source, query, page, *, artist=False):
+        self.searches.append((source, query, page))
+        items = self.pages.get((source, query), [])
+        return sources.SearchPage(items, has_more=False, total=len(items))
+
+    def add(self, library, source, source_id):
+        if source_id == "broken":
+            raise ValueError("no image")
+        self.imported.append(source_id)
+        return library.add(self.image, title=f"Work {source_id}", source=source, source_id=source_id)
+
+
+def test_a_collection_imports_new_works_with_its_tags(library, image_bytes):
+    library.add(image_bytes, title="Already here", source="wikidata", source_id="Q1")
+    rows = [{"source": "wikidata", "source_id": item} for item in ("Q1", "Q2", "broken", "Q3", "Q4")]
+    fake = FakeSources({("wikidata", "Ferdinand Hodler"): rows})
+    fake.image = image_bytes
+    hub = collections.Collections(library, search=fake.search, add=fake.add, pick=lambda n: 0)
+    hub.start("swiss", 6).join()
+    status = hub.status()
+    assert status["running"] is False and status["done"] == 3 and status["failed"] == 1
+    assert sorted(fake.imported) == ["Q2", "Q3", "Q4"]
+    tagged = [art for art in library.all() if art["source_id"] in {"Q2", "Q3"}]
+    assert all("swiss" in themes.parse(art["tags"]) for art in tagged)
+    with pytest.raises(ValueError):
+        hub.start("nope", 6)
+
+
+def test_a_collection_says_when_nothing_is_new(library):
+    hub = collections.Collections(library, search=FakeSources({}).search, add=None, pick=lambda n: 0)
+    hub.start("winter", 6).join()
+    assert hub.status()["error"] == "No new work was found. Try another collection."
+
+
+# --- Pages ----------------------------------------------------------------------------------------
+
+def web(tmp_path):
+    from test_web import PASSWORD, auth, csrf
+
+    from art_frames.web import create_app
+    app = create_app(tmp_path, password=PASSWORD, testing=True)
+    client = app.test_client()
+    return app, client, auth(), csrf(client)
+
+
+def test_the_collections_page_starts_an_import(tmp_path, monkeypatch):
+    app, client, headers, token = web(tmp_path)
+    started = []
+    monkeypatch.setattr(app.extensions["collections"], "start", lambda key, count: started.append((key, count)))
+    page = client.get("/collections", headers=headers).get_data(as_text=True)
+    assert "Swiss painters" in page and "Japanese prints" in page
+    done = client.post("/collections/import", headers=headers, data={"csrf": token, "key": "swiss", "count": "12"})
+    assert done.status_code == 302 and started == [("swiss", 12)]
+
+
+def test_tags_can_be_changed_and_settings_saved(tmp_path, image_bytes):
+    app, client, headers, token = web(tmp_path)
+    library = app.extensions["displays"].get("main").library
+    art_id = library.add(image_bytes, title="Snowy mountains")
+    gallery = client.get("/gallery", headers=headers).get_data(as_text=True)
+    assert "Themes and season" in gallery and f'id="art-{art_id}"' in gallery
+    client.post(f"/artwork/{art_id}/tags", headers=headers, data={"csrf": token, "tags": ["portrait", "summer"]})
+    assert themes.parse(library.get(art_id)["tags"]) == {"portrait", "summer"}
+    saved = client.post("/household/artwork", headers=headers, data={
+        "csrf": token, "enabled": "on", "order": "shuffle", "change_at": "00:00", "sources": ["met", "wikidata"],
+        "themes": ["landscape", "other"], "seasonal": "on"})
+    assert saved.status_code in (200, 302)
+    art = app.extensions["displays"].configs.load().art
+    assert art.themes == ["landscape", "other"] and art.seasonal and "wikidata" in art.sources

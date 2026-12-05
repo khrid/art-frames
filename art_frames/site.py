@@ -105,7 +105,7 @@ def layout_art(cfg, library, now, app=None):
     fixed = fixed_art(cfg, library, app)
     if fixed:
         return fixed
-    return library.choose(art_day(cfg, now), cfg.art.order) if cfg.art.enabled else None
+    return library.choose(art_day(cfg, now), cfg.art.order, picks=cfg.art.picks()) if cfg.art.enabled else None
 
 
 def display_settings(cfg, library, app=None):

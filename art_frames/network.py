@@ -63,7 +63,7 @@ def fetch(url: str, *, hosts: set[str] | None = None, limit: int = 25_000_000) -
                 "GET",
                 target,
                 headers={
-                    "User-Agent": "ArtFrames/0.1 (self-hosted art display)",
+                    "User-Agent": "ArtFrames/0.1 (+https://github.com/khrid/art-frames; self-hosted art display)",
                     "Accept-Encoding": "identity",
                 },
             )

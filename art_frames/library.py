@@ -10,10 +10,12 @@ import sqlite3
 import threading
 import uuid
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw, ImageOps
 
+from . import themes
 from .config import private_write
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
@@ -46,6 +48,13 @@ def _mat_edge(display, bounds, border, color):
         alpha = round(35 * (1-offset/shadow)**2)
         draw.line((left+offset, top+offset, right-1, top+offset), fill=(0, 0, 0, alpha))
         draw.line((left+offset, top+offset+1, left+offset, bottom-1), fill=(0, 0, 0, round(alpha*.65)))
+
+
+def _season(day):
+    try:
+        return themes.season(date.fromisoformat(str(day)[:10]))
+    except ValueError:
+        return None
 
 
 class Library:
@@ -93,6 +102,16 @@ class Library:
                 db.execute("ALTER TABLE artwork ADD COLUMN mat_width REAL NOT NULL DEFAULT 0.0")
             if "mat_color" not in columns:
                 db.execute("ALTER TABLE artwork ADD COLUMN mat_color TEXT NOT NULL DEFAULT '#e9e2d7'")
+            # Fork: theme and season tags. Tags the user has not changed follow the title rules of this version.
+            if "tags" not in columns:
+                db.execute("ALTER TABLE artwork ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
+            if "tags_edited" not in columns:
+                db.execute("ALTER TABLE artwork ADD COLUMN tags_edited INTEGER NOT NULL DEFAULT 0")
+            for row in db.execute("SELECT id,title,artist,tags FROM artwork WHERE tags_edited=0").fetchall():
+                # New title rules add tags; tags from Wikidata or a collection stay.
+                found = themes.text(themes.tags_for(row["title"], row["artist"]) | themes.parse(row["tags"]))
+                if found != row["tags"]:
+                    db.execute("UPDATE artwork SET tags=? WHERE id=?", (found, row["id"]))
         self.path.chmod(0o600)
 
     @contextmanager
@@ -113,6 +132,22 @@ class Library:
                 raise ValueError("Artwork was not found")
             return dict(row)
 
+    def set_tags(self, art_id, tags):
+        """The user's own tags for one artwork. Art Frames no longer changes them."""
+        with self.connection() as db:
+            if not db.execute("UPDATE artwork SET tags=?, tags_edited=1 WHERE id=?",
+                              (themes.text(themes.parse(tags)), art_id)).rowcount:
+                raise ValueError("Artwork was not found")
+
+    def add_tags(self, art_id, tags):
+        """Tags a collection gives its works, next to the ones found in the title."""
+        with self.connection() as db:
+            row = db.execute("SELECT tags FROM artwork WHERE id=?", (art_id,)).fetchone()
+            if row is None:
+                raise ValueError("Artwork was not found")
+            db.execute("UPDATE artwork SET tags=? WHERE id=?",
+                       (themes.text(themes.parse(row["tags"]) | themes.parse(tags)), art_id))
+
     def path_for(self, art_id: str, variant="display") -> Path:
         # Never interpolate arbitrary browser paths into filesystem operations.
         normalized = str(uuid.UUID(art_id))
@@ -131,6 +166,7 @@ class Library:
         source_id: str | None = None,
         source_url="",
         rights="User supplied",
+        tags=(),
     ) -> str:
         if not title.strip() or len(title) > 300 or len(artist) > 300:
             raise ValueError("Give the artwork a title up to 300 characters")
@@ -156,9 +192,10 @@ class Library:
         try:
             with self.connection() as db:
                 db.execute(
-                    """INSERT INTO artwork(id,title,artist,year,source,source_id,source_url,rights)
-                              VALUES (?,?,?,?,?,?,?,?)""",
-                    (art_id, title.strip(), artist, year, source, source_id, source_url, rights),
+                    """INSERT INTO artwork(id,title,artist,year,source,source_id,source_url,rights,tags)
+                              VALUES (?,?,?,?,?,?,?,?,?)""",
+                    (art_id, title.strip(), artist, year, source, source_id, source_url, rights,
+                     themes.text(themes.tags_for(title, artist) | themes.parse(tags))),
                 )
         except Exception:
             for variant in ("original", "display", "thumb", "plain"):
@@ -270,7 +307,8 @@ class Library:
                          art["mat_width"], art["mat_color"])
         return path.read_bytes()
 
-    def choose(self, day: str, order="shuffle", *, display_id="main"):
+    def choose(self, day: str, order="shuffle", *, display_id="main", picks=None):
+        """picks: {"themes": [...], "seasonal": bool} from the Daily artwork settings (fork)."""
         primary = display_id == "main"
         table = "art_days" if primary else "display_art_days"
         scope = "" if primary else " AND d.display_id=?"
@@ -292,6 +330,11 @@ class Library:
             ).fetchall()
             if not candidates:
                 return None
+            current = _season(day) if (picks or {}).get("seasonal") else None
+            wanted = set((picks or {}).get("themes") or ())
+            # Never a blank screen: when no work fits the themes and season, all selected works stay possible.
+            candidates = [row for row in candidates
+                          if themes.keep(themes.parse(row["tags"]), themes=wanted, current=current)] or candidates
             previous = db.execute(
                 f"SELECT d.artwork_id FROM {table} d WHERE d.day<?{scope} ORDER BY d.day DESC LIMIT 1", args
             ).fetchone()
@@ -310,6 +353,10 @@ class Library:
                 pool = list(available)
             if previous and len(pool) > 1:
                 pool = [row for row in pool if row["id"] != previous[0]]
+            if current:  # in season: three days out of five, a work of the season when one is waiting
+                timely = [row for row in pool if themes.parse(row["tags"]) & current]
+                if timely and secrets.randbelow(5) < 3:
+                    pool = timely
             picked = secrets.choice(pool) if order == "shuffle" else pool[0]
             cycle.append(picked["id"])
             db.execute(

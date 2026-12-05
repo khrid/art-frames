@@ -472,10 +472,22 @@ class Art(Model):
     enabled: bool = True
     order: Literal["shuffle", "sequential"] = "shuffle"
     change_at: str = "00:00"
-    sources: list[Literal["met", "artic", "cleveland", "smk"]] = Field(
-        default_factory=lambda: ["cleveland", "met", "artic", "smk"]
+    sources: list[Literal["met", "artic", "cleveland", "smk", "wikidata"]] = Field(
+        default_factory=lambda: ["cleveland", "met", "artic", "smk", "wikidata"]
     )
+    # Fork: keep to some themes (empty: all works), and favour works of the season.
+    themes: list[str] = Field(default_factory=list)
+    seasonal: bool = False
     _time = field_validator("change_at")(clock)
+
+    @field_validator("themes")
+    @classmethod
+    def _themes(cls, value):
+        from .themes import OTHER, THEMES
+        return [item for item in dict.fromkeys(value) if item in THEMES or item == OTHER]
+
+    def picks(self):
+        return {"themes": list(self.themes), "seasonal": self.seasonal}
 
 
 class Television(Model):
