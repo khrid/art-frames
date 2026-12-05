@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1] / "art_frames"
-NOT_FOR_APP_JS = {"data-dayframe-ready"}  # the renderer waits for it
+NOT_FOR_APP_JS = {"data-dayframe-ready",  # the renderer waits for it
+                  "data-drag-hint"}  # fork: read by CSS attr(), translated by i18n
 
 
 def test_every_template_hook_is_handled_by_app_js():

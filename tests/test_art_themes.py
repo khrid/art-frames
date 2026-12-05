@@ -368,3 +368,68 @@ def test_new_wide_works_are_framed_and_hand_set_points_stay(library):
     art = library.get(art_id)
     assert art["focal_x"] * 222 <= 115 and art["focal_manual"] == 0
     assert library.refocus() == 1
+
+
+# --- Remote, filters and bulk changes -------------------------------------------------------------
+
+def test_remote_next_keep_and_never(library, image_bytes):
+    ids = [library.add(image_bytes, title=f"Work {index}") for index in range(4)]
+    today = library.choose("2026-12-05")["id"]
+    nxt = library.next_artwork("2026-12-05")
+    assert nxt["id"] != today and library.choose("2026-12-05")["id"] == nxt["id"]
+    kept = library.keep_artwork("2026-12-05", 3)
+    assert kept["id"] == nxt["id"]
+    assert [library.choose(day)["id"] for day in ("2026-12-06", "2026-12-07")] == [nxt["id"]] * 2
+    assert library.kept_until("2026-12-05") == "2026-12-07"
+    gone, replacement = library.never_artwork("2026-12-05")
+    assert gone["id"] == nxt["id"] and replacement["id"] != nxt["id"]
+    assert library.get(nxt["id"])["selected"] == 0
+    assert library.choose("2026-12-06")["id"] != nxt["id"]  # the kept days went with it
+    assert set(ids) >= {replacement["id"]}
+
+
+def test_remote_works_per_tv(library, image_bytes):
+    for index in range(3):
+        library.add(image_bytes, title=f"Work {index}")
+    main = library.choose("2026-12-05")["id"]
+    other = library.choose("2026-12-05", display_id="tv2")["id"]
+    library.next_artwork("2026-12-05", display_id="tv2")
+    assert library.choose("2026-12-05")["id"] == main
+    assert library.choose("2026-12-05", display_id="tv2")["id"] != other
+
+
+def test_gallery_filters_and_bulk_changes(tmp_path):
+    app, client, headers, token = web(tmp_path)
+    library = app.extensions["displays"].get("main").library
+    wide = library.add(picture(1920, 1080), title="Winter in the Alps")
+    tall = library.add(picture(700, 1000), title="Portrait of a Lady")
+    page = client.get("/gallery?format=tv", headers=headers).get_data(as_text=True)
+    assert f'id="art-{wide}"' in page and f'id="art-{tall}"' not in page and "1 of 2 works" in page
+    page = client.get("/gallery?theme=portrait&q=lady", headers=headers).get_data(as_text=True)
+    assert f'id="art-{tall}"' in page and f'id="art-{wide}"' not in page
+    client.post("/gallery/bulk", headers=headers, data={"csrf": token, "action": "exclude", "ids": [wide, tall],
+                                                        "back": "format=tv"})
+    assert library.get(wide)["selected"] == 0 and library.get(tall)["selected"] == 0
+    page = client.get("/gallery?state=out", headers=headers).get_data(as_text=True)
+    assert f'id="art-{wide}"' in page
+    done = client.post("/gallery/bulk", headers=headers, data={"csrf": token, "action": "tag", "tag": "christmas",
+                                                               "ids": [wide], "back": "state=out"})
+    assert "state=out" in done.headers["Location"]
+    assert "christmas" in themes.parse(library.get(wide)["tags"]) and library.get(wide)["tags_edited"] == 1
+    client.post("/gallery/bulk", headers=headers, data={"csrf": token, "action": "include", "ids": [wide, "nope"]})
+    assert library.get(wide)["selected"] == 1
+
+
+def test_home_shows_the_remote_and_keeps_a_work(tmp_path, image_bytes):
+    app, client, headers, token = web(tmp_path)
+    screen = app.extensions["displays"].get("main")
+    raw = screen.configs.load()
+    if not raw.art.enabled:
+        import pytest as _pytest
+        _pytest.skip("daily artwork is off by default here")
+    screen.library.add(image_bytes, title="La moisson")
+    page = client.get("/", headers=headers).get_data(as_text=True)
+    assert "Today&#39;s artwork" in page or "Today's artwork" in page
+    assert "La moisson" in page
+    client.post("/home/artwork/keep?tv=main", headers=headers, data={"csrf": token, "days": "3"})
+    assert "Kept until" in client.get("/", headers=headers).get_data(as_text=True)

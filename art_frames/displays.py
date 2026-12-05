@@ -43,7 +43,8 @@ def thread_stacks():
 class DisplayLibrary:
     # Shared catalog access only. Any state-reading method must be namespaced below.
     SHARED = frozenset({"add", "all", "get", "path_for", "presentation", "update", "root", "images", "path",
-                        "set_tags", "add_tags", "fill_screen", "autofocus", "refocus"})
+                        "set_tags", "add_tags", "fill_screen", "autofocus", "refocus",
+                        "set_selected"})
 
     def __init__(self, library, display_id):
         self.library, self.display_id = library, display_id
@@ -55,6 +56,19 @@ class DisplayLibrary:
 
     def choose(self, day, order="shuffle", picks=None):
         return self.library.choose(day, order, display_id=self.display_id, picks=picks)
+
+    # Fork: the artwork remote, for this TV only.
+    def next_artwork(self, day, order="shuffle", picks=None):
+        return self.library.next_artwork(day, order, display_id=self.display_id, picks=picks)
+
+    def keep_artwork(self, day, days):
+        return self.library.keep_artwork(day, days, display_id=self.display_id)
+
+    def kept_until(self, day):
+        return self.library.kept_until(day, display_id=self.display_id)
+
+    def never_artwork(self, day, order="shuffle", picks=None):
+        return self.library.never_artwork(day, order, display_id=self.display_id, picks=picks)
 
     def state(self, key, default=None):
         if key.startswith("art_revision:"):

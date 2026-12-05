@@ -34,6 +34,15 @@
   </main>
   </div>
   </div>
+  {# Fork: on a phone, the main pages sit in a bar at the bottom, in reach of the thumb. "More" opens the menu. #}
+  {% set here_nav = nav_page or request.endpoint %}
+  <nav class="bottom-nav" aria-label="Main pages">
+    <a href="{{ url_for('dashboard', tv=None) }}" {% if here_nav in ('dashboard', 'add_tv') %}aria-current="page"{% endif %}>{{ icon('home') }}<span>Home</span></a>
+    {% if uses_artwork %}<a href="{{ url_for('gallery') }}" {% if here_nav in ('gallery', 'discover', 'collections_page') %}aria-current="page"{% endif %}>{{ icon('collection') }}<span>Artwork</span></a>{% endif %}
+    <a href="{{ url_for('tv_schedule', tv=current_tv.id) }}" {% if here_nav == 'tv_schedule' %}aria-current="page"{% endif %}>{{ icon('schedule') }}<span>Schedule</span></a>
+    <a href="{{ url_for('tv_overview', tv=current_tv.id) }}" {% if here_nav in ('tv_overview', 'tv_picture', 'tv_health') %}aria-current="page"{% endif %}>{{ icon('tv') }}<span>TV</span></a>
+    <a href="#sidebar" data-sidebar-toggle aria-controls="sidebar">{{ icon('menu') }}<span>More</span></a>
+  </nav>
   <div class="sheet-overlay" data-activity-overlay hidden></div>
   <div class="sheet activity-drawer" id="activity-drawer" role="dialog" aria-modal="true" aria-labelledby="activity-title" aria-describedby="activity-description" tabindex="-1" hidden data-activity-drawer
        data-url="{{ url_for('activity_json') }}" data-cancel-url="{{ url_for('cancel_job', job_id='JOB') }}" data-csrf="{{ csrf }}">

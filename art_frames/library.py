@@ -10,7 +10,7 @@ import sqlite3
 import threading
 import uuid
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw, ImageOps
@@ -173,6 +173,77 @@ class Library:
                 raise ValueError("Artwork was not found")
             db.execute("UPDATE artwork SET tags=? WHERE id=?",
                        (themes.text(themes.parse(row["tags"]) | themes.parse(tags)), art_id))
+
+    def set_selected(self, ids, selected):
+        """Fork: include or leave out many works at once, without drawing them again."""
+        ids = list(ids)
+        with self.connection() as db:
+            for start in range(0, len(ids), 200):
+                part = ids[start:start + 200]
+                db.execute(f"UPDATE artwork SET selected=? WHERE id IN ({','.join('?' * len(part))})",
+                           (int(bool(selected)), *part))
+
+    # Fork: the artwork remote. "Next", "Keep" and "Never" change the days of one TV only.
+    def _days(self, display_id):
+        primary = display_id == "main"
+        return ("art_days", "", ()) if primary else ("display_art_days", " AND display_id=?", (display_id,))
+
+    def next_artwork(self, day, order="shuffle", *, display_id="main", picks=None):
+        """Another work for today, and for the days it was kept. Returns the new work, or None."""
+        table, scope, extra = self._days(display_id)
+        with self.connection() as db:
+            row = db.execute(f"SELECT artwork_id FROM {table} WHERE day=?{scope}", (day, *extra)).fetchone()
+            skipped = row[0] if row else None
+            if skipped:  # the days it was kept for go too
+                db.execute(f"DELETE FROM {table} WHERE day>=? AND artwork_id=?{scope}", (day, skipped, *extra))
+        return self.choose(day, order, display_id=display_id, picks=picks, avoid={skipped} if skipped else ())
+
+    def keep_artwork(self, day, days, *, display_id="main"):
+        """Today's work stays for `days` days in all (today included). Returns the work, or None."""
+        table, scope, extra = self._days(display_id)
+        with self.connection() as db:
+            row = db.execute(f"SELECT artwork_id FROM {table} WHERE day=?{scope}", (day, *extra)).fetchone()
+            if not row:
+                return None
+            start = date.fromisoformat(day)
+            for offset in range(1, max(1, min(int(days), 30))):
+                later = (start + timedelta(days=offset)).isoformat()
+                if display_id == "main":
+                    db.execute("INSERT INTO art_days(day,artwork_id) VALUES (?,?) "
+                               "ON CONFLICT(day) DO UPDATE SET artwork_id=excluded.artwork_id", (later, row[0]))
+                else:
+                    db.execute("INSERT INTO display_art_days(display_id,day,artwork_id) VALUES (?,?,?) "
+                               "ON CONFLICT(display_id,day) DO UPDATE SET artwork_id=excluded.artwork_id",
+                               (display_id, later, row[0]))
+        return self.get(row[0])
+
+    def kept_until(self, day, *, display_id="main"):
+        """The last day today's work is kept for, or "" when it changes tomorrow."""
+        table, scope, extra = self._days(display_id)
+        with self.connection() as db:
+            row = db.execute(f"SELECT artwork_id FROM {table} WHERE day=?{scope}", (day, *extra)).fetchone()
+            if not row:
+                return ""
+            last, cursor = "", date.fromisoformat(day)
+            while True:
+                cursor += timedelta(days=1)
+                found = db.execute(f"SELECT artwork_id FROM {table} WHERE day=?{scope}",
+                                   (cursor.isoformat(), *extra)).fetchone()
+                if not found or found[0] != row[0]:
+                    return last
+                last = cursor.isoformat()
+
+    def never_artwork(self, day, order="shuffle", *, display_id="main", picks=None):
+        """Today's work leaves the rotation (it stays in the library), and another one replaces it."""
+        table, scope, extra = self._days(display_id)
+        with self.connection() as db:
+            row = db.execute(f"SELECT artwork_id FROM {table} WHERE day=?{scope}", (day, *extra)).fetchone()
+            if not row:
+                return None, None
+            db.execute("UPDATE artwork SET selected=0 WHERE id=?", (row[0],))
+            db.execute("DELETE FROM art_days WHERE day>=? AND artwork_id=?", (day, row[0]))
+            db.execute("DELETE FROM display_art_days WHERE day>=? AND artwork_id=?", (day, row[0]))
+        return self.get(row[0]), self.choose(day, order, display_id=display_id, picks=picks, avoid={row[0]})
 
     def fill_screen(self):
         """Works of the TV's format that still show whole, with borders, now fill the screen. Returns how many."""
@@ -375,8 +446,9 @@ class Library:
                          art["mat_width"], art["mat_color"])
         return path.read_bytes()
 
-    def choose(self, day: str, order="shuffle", *, display_id="main", picks=None):
-        """picks: {"themes": [...], "seasonal": bool} from the Daily artwork settings (fork)."""
+    def choose(self, day: str, order="shuffle", *, display_id="main", picks=None, avoid=()):
+        """picks: {"themes": [...], "seasonal": bool} from the Daily artwork settings (fork).
+        avoid: works not to pick now (fork: "Next" leaves out the one it replaces)."""
         primary = display_id == "main"
         table = "art_days" if primary else "display_art_days"
         scope = "" if primary else " AND d.display_id=?"
@@ -423,6 +495,9 @@ class Library:
                 pool = list(available)
             if previous and len(pool) > 1:
                 pool = [row for row in pool if row["id"] != previous[0]]
+            if avoid:
+                pool = [row for row in pool if row["id"] not in avoid] or [
+                    row for row in candidates if row["id"] not in avoid] or pool
             if current:  # in season: three days out of five, a work of the season when one is waiting
                 timely = [row for row in pool if themes.parse(row["tags"]) & current]
                 if timely and secrets.randbelow(5) < 3:

@@ -8,7 +8,7 @@
   const lang = me.dataset.lang;
   const url = me.dataset.catalog;
   const ATTRIBUTES = ['title', 'placeholder', 'aria-label', 'alt', 'data-countdown-text', 'data-countdown-done',
-    'data-preview-label-text', 'data-confirm', 'data-step-text'];
+    'data-preview-label-text', 'data-confirm', 'data-step-text', 'data-drag-hint'];
   const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'PRE', 'CODE']);
   const SPACE = /\s+/g;
   const RANGE = /\b(1[0-2]|0?[1-9])(?::([0-5]\d))? to (1[0-2]|0?[1-9])(?::([0-5]\d))? ?(AM|PM)\b/g;

@@ -10,9 +10,10 @@ import json
 import re
 import secrets
 import socket
+import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qsl, quote, urlsplit
 from zoneinfo import ZoneInfo
 
 from flask import (
@@ -1521,7 +1522,54 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
             return moved("tv_overview")
         available = apps.installed()  # each tile leaves them out for a TV with a custom website folder
         return render_template("home.html", home=True, tiles=[tile(item["id"], available) for item in displays.items()],
-                               checklist=None if demo else setup_checklist(available))
+                               checklist=None if demo else setup_checklist(available),
+                               remotes=[remote for item in displays.items() if (remote := artwork_remote(item["id"]))])
+
+    def artwork_remote(screen_id):
+        """Fork: today's work of one TV, for the remote on Home. None when daily artwork is off or empty."""
+        screen = displays.get(screen_id)
+        cfg = screen.configs.load()
+        now = datetime.now(ZoneInfo(cfg.timezone))
+        try:
+            art = artwork.todays(cfg, screen.library, now)
+        except Exception as error:
+            app.logger.info("Today's artwork could not be read: %s", failure(error))
+            return None
+        if not art:
+            return None
+        until = screen.library.kept_until(site.art_day(cfg, now))
+        return {"tv": screen_id, "tv_name": cfg.tv_name, "art": art,
+                "kept": datetime.fromisoformat(until).strftime("%d.%m.") if until else ""}
+
+    @app.post("/home/artwork/<action>")
+    def artwork_remote_action(action):
+        """Fork: the artwork remote. Next work, keep this one a few days, or never again; then update the TV."""
+        screen = g.screen
+        cfg = screen.configs.load()
+        if not cfg.art.enabled or action not in {"next", "keep", "never"}:
+            abort(400)
+        day = site.art_day(cfg, datetime.now(ZoneInfo(cfg.timezone)))
+        try:
+            if action == "next":
+                art = screen.library.next_artwork(day, cfg.art.order, picks=cfg.art.picks())
+                flash(f"Next: {art['title']}" if art else "No other work is included.", "success" if art else "info")
+            elif action == "keep":
+                days = max(2, min(30, int(request.form.get("days", "3"))))
+                art = screen.library.keep_artwork(day, days)
+                if art:
+                    flash(f"Kept for {days} days: {art['title']}", "success")
+            else:
+                gone, art = screen.library.never_artwork(day, cfg.art.order, picks=cfg.art.picks())
+                if gone:
+                    flash(f"Left out of the rotation: {gone['title']}. It stays in your artwork.", "success")
+        except (ValueError, sqlite3.Error) as error:
+            app.logger.warning("Artwork remote failed: %s", failure(error))
+            flash("Your change could not be saved. Try again.", "error")
+            return redirect(url_for("dashboard", tv=None))
+        if action == "keep":
+            return redirect(url_for("dashboard", tv=None))
+        return display_operation("Update the TV now", ("refresh",), lambda ctl: ctl.tick(force=True), staged=True,
+                                 endpoint="dashboard", values={"tv": None})
 
     @app.post("/home/checklist/dismiss")
     def dismiss_checklist():
@@ -2319,10 +2367,75 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         imported = {art["source_id"] for art in library.all() if art["source"] == "tv"}
         tv_photos = [{**item, "imported": item["content_id"] in imported} for item in photos.get("photos", [])
                      if (configs.root / "tv-photos" / f"{item['file']}.jpg").exists()]
-        return render_template("gallery.html", artworks=library.all(), tv_photos=tv_photos,
+        everything = library.all()
+        filters = gallery_filters(request.args)
+        shown = [art for art in everything if gallery_match(art, filters)]
+        sources_present = sorted({art["source"] for art in everything})
+        return render_template("gallery.html", artworks=shown, total=len(everything), tv_photos=tv_photos,
                                tv_photos_read=photos.get("read_at", ""), labels=art_themes.LABELS,
-                               screen_format=screen_format,
-                               themes_of=art_themes.parse)
+                               screen_format=screen_format, themes_of=art_themes.parse, filters=filters,
+                               filter_sources=sources_present, filter_query=request.query_string.decode()[:500])
+
+    def gallery_filters(args):
+        """Fork: the gallery filters, kept to known values."""
+        theme = args.get("theme", "")
+        return {
+            "q": args.get("q", "").strip()[:80],
+            "theme": theme if theme in art_themes.LABELS or theme == art_themes.OTHER else "",
+            "format": args.get("format", "") if args.get("format") in {"tv", "other"} else "",
+            "source": args.get("source", "")[:20],
+            "state": args.get("state", "") if args.get("state") in {"in", "out"} else "",
+        }
+
+    def gallery_match(art, filters):
+        tags = art_themes.parse(art.get("tags", ""))
+        text = filters["q"].lower()
+        if text and text not in f"{art['title']} {art['artist']} {art.get('year', '')}".lower():
+            return False
+        if filters["theme"] == art_themes.OTHER and tags & set(art_themes.THEMES):
+            return False
+        if filters["theme"] and filters["theme"] != art_themes.OTHER and filters["theme"] not in tags:
+            return False
+        if filters["format"] and screen_format(art.get("ratio")) != (filters["format"] == "tv"):
+            return False
+        if filters["source"] and art["source"] != filters["source"]:
+            return False
+        return not filters["state"] or bool(art["selected"]) == (filters["state"] == "in")
+
+    @app.post("/gallery/bulk")
+    def gallery_bulk():
+        """Fork: one change for many works: include, leave out, add or remove a theme, smart crop."""
+        action, tag = request.form.get("action", ""), request.form.get("tag", "")
+        ids = list(dict.fromkeys(request.form.getlist("ids")))[:500]
+        back = request.form.get("back", "")[:500]
+        kept = {key: value for key, value in parse_qsl(back) if key in {"q", "theme", "format", "source", "state"}}
+        target = url_for("gallery", **kept)
+        known = {art["id"]: art for art in library.all()}
+        ids = [art_id for art_id in ids if art_id in known]
+        if not ids:
+            flash("Tick at least one work.", "info")
+            return redirect(target)
+        if action in {"tag", "untag"} and tag not in art_themes.LABELS:
+            flash("Choose a theme or a season.", "info")
+            return redirect(target)
+        try:
+            if action in {"include", "exclude"}:
+                library.set_selected(ids, action == "include")
+            elif action not in {"tag", "untag", "autofocus"}:
+                abort(400)
+            for art_id in ids if action in {"tag", "untag", "autofocus"} else ():
+                art = known[art_id]
+                if action in {"tag", "untag"}:
+                    tags = art_themes.parse(art["tags"])
+                    library.set_tags(art_id, tags | {tag} if action == "tag" else tags - {tag})
+                elif art["fit"] == "crop":
+                    library.autofocus(art_id)
+        except (ValueError, OSError, sqlite3.Error) as error:
+            app.logger.warning("Bulk change failed: %s", failure(error))
+            flash("Your change could not be saved. Try again.", "error")
+            return redirect(target)
+        flash(f"{len(ids)} works changed." if len(ids) != 1 else "1 work changed.", "success")
+        return redirect(target)
 
     # Fork: ready-made collections, and the theme and season tags of each work.
     @app.get("/collections")

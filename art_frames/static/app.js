@@ -423,6 +423,54 @@ document.querySelectorAll("[data-fit-form]").forEach((form) => {
     if (image.getAttribute("src") !== image.dataset.original) image.src = image.dataset.original;
     preview();
   });
+  // Fork: frame by dragging the picture itself. Only while it fills the screen (crop): then the stage
+  // moves the focal points, and a vertical swipe still scrolls the page when the crop moves sideways.
+  const overflow = () => {
+    if (!image.naturalWidth || image.getAttribute("src") !== image.dataset.original) return null;
+    const width = viewport.clientWidth, height = viewport.clientHeight;
+    const zoom = Number(form.elements.zoom.value);
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+    return {x: image.naturalWidth * scale - width, y: image.naturalHeight * scale - height};
+  };
+  const dragMode = () => {
+    const crop = form.elements.fit.value === "crop";
+    stage.classList.toggle('can-drag', crop);
+    const free = overflow();
+    stage.style.touchAction = !crop ? '' : free && free.x > 1 && free.y <= 1 ? 'pan-y' : free && free.y > 1 && free.x <= 1 ? 'pan-x' : 'none';
+  };
+  let drag = null;
+  stage.addEventListener('pointerdown', (event) => {
+    if (form.elements.fit.value !== "crop" || event.button > 0) return;
+    if (image.getAttribute("src") !== image.dataset.original) {  // load the original, then preview
+      editing = true;
+      image.src = image.dataset.original;
+    }
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY,
+            fx: Number(form.elements.x.value), fy: Number(form.elements.y.value), moved: false};
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add('dragging');
+  });
+  stage.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const free = overflow();
+    if (!free) return;
+    const clamp = (value) => Math.min(1, Math.max(0, value));
+    // Moving the picture right shows more of its left side: the focal point goes left.
+    if (free.x > 1) form.elements.x.value = clamp(drag.fx - (event.clientX - drag.x) / free.x).toFixed(3);
+    if (free.y > 1) form.elements.y.value = clamp(drag.fy - (event.clientY - drag.y) / free.y).toFixed(3);
+    drag.moved = true;
+    form.dispatchEvent(new Event('input', {bubbles: true}));
+  });
+  const stop = (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    drag = null;
+    stage.classList.remove('dragging');
+  };
+  stage.addEventListener('pointerup', stop);
+  stage.addEventListener('pointercancel', stop);
+  image.addEventListener('load', dragMode);
+  form.elements.fit.addEventListener('change', dragMode);
+  dragMode();
 });
 document.querySelectorAll('form[method="post"]').forEach((form) => {
   form.addEventListener("submit", (event) => {
@@ -660,18 +708,26 @@ document.querySelectorAll('[data-tv-switch], [data-menu]').forEach((menu) => {
 // Sidebar: on narrow screens it is a Sheet. Without JavaScript the menu button's #sidebar link opens it.
 (() => {
   const sidebar = document.querySelector('[data-sidebar]');
-  const toggle = document.querySelector('[data-sidebar-toggle]');
+  // Fork: the top bar's menu button and the mobile bottom bar's "More" both open it.
+  const toggles = [...document.querySelectorAll('[data-sidebar-toggle]')];
   const overlay = document.querySelector('[data-sidebar-overlay]');
-  if (!sidebar || !toggle) return;
+  if (!sidebar || !toggles.length) return;
+  let toggle = toggles[0];
   const close = sidebar.querySelector('[data-sidebar-close]');
   const show = (open) => {
     document.body.classList.toggle('sidebar-open', open);
     if (overlay) overlay.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
+    toggles.forEach((item) => item.setAttribute('aria-expanded', String(open)));
     if (open) sidebar.querySelector('a, summary').focus(); else toggle.focus();
   };
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.addEventListener('click', (event) => { event.preventDefault(); show(!document.body.classList.contains('sidebar-open')); });
+  toggles.forEach((item) => {
+    item.setAttribute('aria-expanded', 'false');
+    item.addEventListener('click', (event) => {
+      event.preventDefault();
+      toggle = item;
+      show(!document.body.classList.contains('sidebar-open'));
+    });
+  });
   if (close) close.addEventListener('click', (event) => { event.preventDefault(); show(false); });
   if (overlay) overlay.addEventListener('click', () => show(false));
   document.addEventListener('keydown', (event) => {
@@ -1372,4 +1428,25 @@ document.querySelectorAll("[data-browser-zone]").forEach((button) => {
   // "America/New_York" reads "Use New York time".
   button.textContent = `Use ${zone.split("/").pop().replace(/_/g, " ")} time`;
   button.hidden = false;
+});
+
+// Fork: gallery filters apply as soon as they change; the bulk bar shows once a work is ticked.
+document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
+  let typing;
+  form.addEventListener('change', () => form.requestSubmit());
+  const search = form.querySelector('input[type="search"]');
+  if (search) search.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => form.requestSubmit(), 500); });
+});
+document.querySelectorAll('[data-bulk-bar]').forEach((bar) => {
+  const boxes = () => [...document.querySelectorAll('input[name="ids"][form="bulk"]')];
+  const count = bar.querySelector('[data-bulk-count]');
+  const update = () => {
+    const ticked = boxes().filter((box) => box.checked).length;
+    bar.hidden = ticked === 0;
+    count.textContent = ticked === 1 ? '1 selected' : `${ticked} selected`;
+  };
+  document.addEventListener('change', (event) => { if (event.target.matches('input[name="ids"]')) update(); });
+  bar.querySelector('[data-bulk-all]').addEventListener('click', () => { boxes().forEach((box) => { box.checked = true; }); update(); });
+  bar.querySelector('[data-bulk-none]').addEventListener('click', () => { boxes().forEach((box) => { box.checked = false; }); update(); });
+  update();
 });

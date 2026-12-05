@@ -18,6 +18,20 @@
   {% if checklist.optional %}<p class="small checklist-optional">Optional: {% for step in checklist.optional %}{% if step.done %}{{ step.label }} {{ icon('check') }}{% else %}<a href="{{ step.href }}">{{ step.label }}</a>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   <form class="card-footer" method="post" action="{{ url_for('dismiss_checklist') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button ghost sm" type="submit">{% if checklist.done %}Hide{% else %}Hide this list{% endif %}</button></form>
 </section>{% endif %}
+{% for remote in remotes %}<section class="card remote-card" aria-labelledby="remote-{{ remote.tv }}">
+  <a class="remote-image" href="{{ url_for('gallery', _anchor='art-' ~ remote.art.id) }}"><img src="{{ url_for('artwork_image', art_id=remote.art.id, variant='display') }}" alt=""></a>
+  <div class="remote-body">
+    <p class="remote-eyebrow">Today's artwork{% if remotes | length > 1 %} · {{ remote.tv_name }}{% endif %}</p>
+    <h2 id="remote-{{ remote.tv }}">{{ remote.art.title }}</h2>
+    <p class="remote-artist">{{ remote.art.artist }}{% if remote.art.year %} · {{ remote.art.year }}{% endif %}</p>
+    {% if remote.kept %}<p class="small">Kept until {{ remote.kept }}</p>{% endif %}
+    <form class="remote-actions" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="days" value="3">
+      <button class="button" type="submit" formaction="{{ url_for('artwork_remote_action', action='next', tv=remote.tv) }}">{{ icon('skip') }}Next</button>
+      <button class="button outline" type="submit" formaction="{{ url_for('artwork_remote_action', action='keep', tv=remote.tv) }}">{{ icon('keep') }}Keep 3 days</button>
+      <button class="button ghost" type="submit" formaction="{{ url_for('artwork_remote_action', action='never', tv=remote.tv) }}">{{ icon('ban') }}Never again</button>
+    </form>
+  </div>
+</section>{% endfor %}
 <div class="gallery-grid tv-grid">{% for tile in tiles %}<article class="card art-card tv-card">
   <a class="tv-card-link" href="{{ url_for('tv_overview', tv=tile.id) }}">
   <div class="art-window">{% set shown = tile.now.on_tv %}{% if shown and shown.state == 'switched' and shown.app_revision %}<img src="{{ url_for('sent_image', tv=tile.id, app=shown.app_id, v=shown.app_revision) }}" alt="" loading="lazy">{% elif shown and shown.state == 'switched' %}<div class="empty-frame"><p>{{ shown.app or 'Another layout' }} is on the TV</p></div>{% elif tile.sent_revision %}<img src="{{ url_for('sent_image', tv=tile.id, v=tile.sent_revision) }}" alt="" loading="lazy">{% elif tile.status.get("paired") %}<div class="empty-frame"><p>Waiting for {{ tile.name }}. Art Frames sends a picture when the TV is on in Art Mode.</p></div>{% else %}<div class="empty-frame"><p>Nothing shown yet</p></div>{% endif %}</div>

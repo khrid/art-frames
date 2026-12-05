@@ -62,7 +62,51 @@
   "Smart crop →": "Recadrage intelligent →",
   "Reframe them with the smart crop": "Les recadrer intelligemment",
   "The smart crop keeps faces and detailed parts in the picture. Focal points you set by hand stay as they are.": "Le recadrage intelligent garde les visages et les parties détaillées dans l'image. Les points focaux réglés à la main ne bougent pas.",
-  "1 work reframed.": "1 œuvre recadrée."
+  "1 work reframed.": "1 œuvre recadrée.",
+  "Today's artwork": "Œuvre du jour",
+  "Next": "Suivante",
+  "Keep 3 days": "Garder 3 jours",
+  "Never again": "Plus jamais",
+  "No other work is included.": "Aucune autre œuvre n'est incluse.",
+  "Your change could not be saved. Try again.": "Ta modification n'a pas pu être enregistrée. Réessaie.",
+  "Drag to frame": "Glisse pour cadrer",
+  "Zoom from 100–150% to trim edges. Drag the picture, or use the focal points, to position the crop. Your original stays unchanged.": "Zoome de 100 à 150 % pour rogner les bords. Fais glisser l'image, ou utilise les points focaux, pour placer le recadrage. Ton original reste intact.",
+  "Title, artist or year": "Titre, artiste ou année",
+  "All themes": "Tous les thèmes",
+  "All formats": "Tous les formats",
+  "Other formats": "Autres formats",
+  "All sources": "Toutes les sources",
+  "Daily artwork": "Œuvre du jour",
+  "Included or not": "Incluses ou non",
+  "Included": "Incluses",
+  "Left out": "Exclues",
+  "Filter": "Filtrer",
+  "Clear filters": "Effacer les filtres",
+  "No work matches these filters": "Aucune œuvre ne correspond à ces filtres",
+  "Include": "Inclure",
+  "Leave out": "Exclure",
+  "Theme or season": "Thème ou saison",
+  "Theme…": "Thème…",
+  "Add": "Ajouter",
+  "Remove": "Retirer",
+  "Smart crop": "Recadrage intelligent",
+  "Select all": "Tout sélectionner",
+  "Done": "Terminé",
+  "Select": "Sélectionner",
+  "1 selected": "1 sélectionnée",
+  "Tick at least one work.": "Coche au moins une œuvre.",
+  "Choose a theme or a season.": "Choisis un thème ou une saison.",
+  "1 work changed.": "1 œuvre modifiée.",
+  "Home": "Accueil",
+  "Artwork": "Œuvres",
+  "Schedule": "Planning",
+  "TV": "TV",
+  "More": "Plus",
+  "Main pages": "Pages principales",
+  "Search": "Rechercher",
+  "Format": "Format",
+  "Source": "Source",
+  "Theme": "Thème"
  },
  "patterns": [
   [
@@ -88,6 +132,38 @@
   [
    "{a:n} works reframed.",
    "{a} œuvres recadrées."
+  ],
+  [
+   "Next: {a}",
+   "Suivante : {a}"
+  ],
+  [
+   "Kept for {a:n} days: {b}",
+   "Gardée {a} jours : {b}"
+  ],
+  [
+   "Kept until {a}",
+   "Gardée jusqu'au {a}"
+  ],
+  [
+   "Left out of the rotation: {a}. It stays in your artwork.",
+   "Retirée de la rotation : {a}. Elle reste dans tes œuvres."
+  ],
+  [
+   "{a:n} of {b:n} works",
+   "{a} œuvres sur {b}"
+  ],
+  [
+   "{a:n} selected",
+   "{a} sélectionnées"
+  ],
+  [
+   "{a:n} works changed.",
+   "{a} œuvres modifiées."
+  ],
+  [
+   "Use {a} time",
+   "Utiliser l'heure de {a}"
   ]
  ]
 }

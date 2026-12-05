@@ -40,7 +40,7 @@ COOKIE = "af_lang"
 
 # Attributes that hold words for people. A value attribute is translated only on buttons.
 TEXT_ATTRIBUTES = ("title", "placeholder", "aria-label", "alt", "data-countdown-text", "data-countdown-done",
-                   "data-preview-label-text", "data-confirm", "data-step-text")
+                   "data-preview-label-text", "data-confirm", "data-step-text", "data-drag-hint")
 SKIP_ELEMENTS = ("script", "style", "textarea", "pre", "code")
 
 _TOKENS = re.compile(r"(<!--.*?-->|<(script|style|textarea|pre|code)\b[^>]*>.*?</\2\s*>|<[^>]+>)",
