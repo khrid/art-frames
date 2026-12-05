@@ -59,7 +59,7 @@ services:
       ART_FRAMES_LAYOUT_ID: morning
       ART_FRAMES_LAYOUT_CONFIG_ID: morning
       # The other layouts, as "<id>=<settings folder>". Each has a folder in /run/dayframe-layouts/apps.
-      ART_FRAMES_APPS: news=news weather=weather media=media guests=guests
+      ART_FRAMES_APPS: news=news weather=weather media=media guests=guests week=week
       ART_FRAMES_SITES_DIR: /run/dayframe-layouts
       ART_FRAMES_APPS_SOCKET_DIR: /run/dayframe-layouts/apps
       ART_FRAMES_LOG_LEVEL: INFO
@@ -75,13 +75,15 @@ services:
       - layout-weather-settings:/data/layout-settings/weather
       - layout-media-settings:/data/layout-settings/media
       - layout-guests-settings:/data/layout-settings/guests
+      - layout-week-settings:/data/layout-settings/week
       - layout-morning-ipc:/run/dayframe-site:ro
       - layout-news-ipc:/run/dayframe-layouts/apps/news:ro
       - layout-weather-ipc:/run/dayframe-layouts/apps/weather:ro
       - layout-media-ipc:/run/dayframe-layouts/apps/media:ro
       - layout-guests-ipc:/run/dayframe-layouts/apps/guests:ro
+      - layout-week-ipc:/run/dayframe-layouts/apps/week:ro
     # Start the layouts first: their images set the owner of the new settings volumes.
-    depends_on: [renderer, layout-morning, layout-news, layout-weather, layout-media, layout-guests]
+    depends_on: [renderer, layout-morning, layout-news, layout-weather, layout-media, layout-guests, layout-week]
     stop_grace_period: 30s
 
   # Turns a web page into the picture for the TV. No network.
@@ -161,6 +163,21 @@ services:
       - layout-guests-settings:/site-config:ro
       - layout-guests-state:/site-state
 
+  # The family week. It reads the Morning dashboard calendars (read-only) unless it has its own,
+  # and downloads them from Google like the Morning dashboard does.
+  layout-week:
+    <<: *hardening
+    image: ghcr.io/khrid/art-frames-layout-week:${ART_FRAMES_LAYOUTS_VERSION:-latest}
+    network_mode: bridge
+    mem_limit: 384m
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    volumes:
+      - layout-week-ipc:/run/dayframe-site
+      - layout-week-settings:/site-config:ro
+      - layout-week-state:/site-state
+      - layout-morning-settings:/morning-config:ro
+
 volumes:
   data:
   render-ipc:
@@ -179,3 +196,6 @@ volumes:
   layout-guests-ipc:
   layout-guests-settings:
   layout-guests-state:
+  layout-week-ipc:
+  layout-week-settings:
+  layout-week-state:

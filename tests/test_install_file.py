@@ -14,7 +14,9 @@ import pytest
 from art_frames import apps
 
 FILE = Path(__file__).parents[1] / "install" / "docker-compose.yml"
-LAYOUTS = ["morning", "news", "weather", "media", "guests"]
+LAYOUTS = ["morning", "news", "weather", "media", "guests", "week"]
+# Fork: the Week layout reads the Morning dashboard calendars. Read-only, and nothing else.
+SHARED = {"week": ["layout-morning-settings:/morning-config:ro"]}
 
 
 def text():
@@ -48,7 +50,7 @@ def test_every_layout_runs_hardened_with_only_its_own_folders():
         mounts = re.findall(r"^      - (\S+)$", body.split("    volumes:\n", 1)[1], re.M)
         assert mounts == [f"layout-{layout}-ipc:/run/dayframe-site",
                           f"layout-{layout}-settings:/site-config:ro",
-                          f"layout-{layout}-state:/site-state"]
+                          f"layout-{layout}-state:/site-state", *SHARED.get(layout, [])]
         # Art Frames writes the settings where the layout reads them, and starts after the layout.
         assert f"- layout-{layout}-settings:/data/layout-settings/{layout}\n" in host
         assert f"layout-{layout}" in re.search(r"depends_on: \[(.*)\]", host).group(1)
