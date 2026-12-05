@@ -91,6 +91,12 @@
 {% else %}
 <section class="card settings-panel" id="settings"><div class="card-header"><h2 class="card-title">Settings</h2><p class="card-description">{{ manifest.name }} has no settings.</p></div></section>
 {% endif %}
+{% if manifest.check %}
+{# Fork: the layout tests its own connections with the saved settings. #}
+<section class="card settings-panel" id="check"><div class="card-header"><h2 class="card-title">Connections</h2><p class="card-description">Test the saved addresses and keys. Save your changes first.</p></div>
+  <form method="post" action="{{ url_for('app_check', app_id=app_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button outline" type="submit">Test the connections</button></form>
+</section>
+{% endif %}
 
 {% set options = manifest.display_settings %}
 {# Fork: a fixed artwork per TV also makes this card a form. #}

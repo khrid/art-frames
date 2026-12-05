@@ -64,7 +64,16 @@
   "Activity": "Activité",
   "Saved": "Enregistré",
   "Turn-on time": "Heure d'allumage",
-  "Add turn-on time": "Ajouter une heure d'allumage"
+  "Add turn-on time": "Ajouter une heure d'allumage",
+  "Artwork.": "Œuvres.",
+  "Contain": "Entière (contain)",
+  "Cover": "Plein écran (cover)",
+  "not checked yet": "pas encore vérifiée",
+  "Not paired": "Non appairée",
+  "Plain frame: no artwork is included yet.": "Cadre uni : aucune œuvre n'est encore incluse.",
+  "Plain frame: daily artwork is off.": "Cadre uni : l'œuvre du jour est désactivée.",
+  "Settings here apply to every TV. Each TV's schedule decides when a layout shows.": "Les réglages ici s'appliquent à toutes les TV. Le planning de chaque TV décide quand une vue s'affiche.",
+  "needs setup": "à configurer"
  },
  "patterns": [
   [
@@ -222,6 +231,26 @@
   [
    "Show {a} now",
    "Afficher {a} maintenant"
+  ],
+  [
+   "All day: {a}",
+   "Toute la journée : {a}"
+  ],
+  [
+   "Every TV that shows {a} uses these.",
+   "Chaque TV qui affiche {a} utilise ces réglages."
+  ],
+  [
+   "{a} (needs setup)",
+   "{a} (à configurer)"
+  ],
+  [
+   "Show {a} at set times, every day.",
+   "Afficher {a} à heures fixes, tous les jours."
+  ],
+  [
+   "Show {a} at set times, {b}.",
+   "Afficher {a} à heures fixes, {b}."
   ]
  ]
 }

@@ -49,6 +49,7 @@ from . import (
     rotation,
     sensor_control,
     site,
+    site_service,
     sources,
     starters,
     timezones,
@@ -2628,6 +2629,26 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         return save_card(change, lambda edit, code: app_page_view(chosen, edit, code), "settings",
                          posted_settings(manifest, form), form, endpoint="app_page", url_values={"app_id": chosen.id},
                          message=message)
+
+    @app.post("/layouts/<app_id>/check")
+    def app_check(app_id):
+        """Fork: ask the layout to test its connections (Sonarr, Radarr…) with its saved settings."""
+        chosen = settings_app(app_id)
+        if not chosen.manifest.check or not chosen.socket:
+            abort(404)
+        try:
+            _, body = site_service.request(chosen.socket, "/__check")
+            results = json.loads(body).get("results", [])[:8]
+        except (ValueError, AttributeError, TypeError):
+            results = None
+        if results is None:
+            flash("The layout did not answer the test. Check that its container runs.", "error")
+        elif not results:
+            flash("Nothing to test yet. Add a service, save, then test again.", "info")
+        for item in results or []:
+            name, detail = str(item.get("name", ""))[:60], str(item.get("detail", ""))[:200]
+            flash(f"{name}: {detail}", "success" if item.get("ok") is True else "error")
+        return redirect(url_for("app_page", app_id=chosen.id, _anchor="check"))
 
     @app.post("/layouts/<app_id>/refresh")
     def app_refresh(app_id):

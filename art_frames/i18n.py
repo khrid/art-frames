@@ -197,6 +197,16 @@ class Catalog:
             parts = [self.lookup(part) for part in _sentences(fixed)]
             if any(parts):
                 found = " ".join(part or original for part, original in zip(parts, _sentences(fixed), strict=True))
+        if found is None:
+            # "Not paired · not checked yet", "Show the artwork: Turn this off…": each part on its own.
+            for separator in (" · ", ": "):
+                if separator in fixed:
+                    parts = fixed.split(separator)
+                    done = [self.lookup(part) for part in parts]
+                    if any(done):
+                        found = separator.replace(": ", " : ").join(
+                            part if new is None else new for part, new in zip(parts, done, strict=True))
+                        break
         if found is None and fixed != core:
             found = fixed
         if found is None:

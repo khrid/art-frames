@@ -79,6 +79,16 @@
       const parts = sentences(fixed).map((part) => lookup(part, 0));
       if (parts.some((part) => part !== null)) found = parts.map((part, i) => part ?? sentences(fixed)[i]).join(' ');
     }
+    if (found === null) {
+      for (const separator of [' · ', ': ']) {
+        if (!fixed.includes(separator)) continue;
+        const parts = fixed.split(separator), done = parts.map((part) => lookup(part, 0));
+        if (done.some((part) => part !== null)) {
+          found = parts.map((part, i) => done[i] ?? part).join(separator === ': ' ? ' : ' : separator);
+          break;
+        }
+      }
+    }
     if (found === null && fixed !== core) found = fixed;
     return found === null ? text : start + found + end;
   }

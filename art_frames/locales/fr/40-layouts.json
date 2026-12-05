@@ -123,7 +123,12 @@
   "The TV is asleep. Turn it on in Art Mode, then try again.": "La TV est en veille. Allume-la en mode Art, puis réessaie.",
   "The TV did not list its photos. Try again.": "La TV n'a pas listé ses photos. Réessaie.",
   "Your photo, copied from the TV (thumbnail size)": "Ta photo, copiée depuis la TV (taille miniature)",
-  "Queued: Read the TV's photos": "En file d'attente : Lire les photos de la TV"
+  "Queued: Read the TV's photos": "En file d'attente : Lire les photos de la TV",
+  "Connections": "Connexions",
+  "Test the saved addresses and keys. Save your changes first.": "Teste les adresses et les clés enregistrées. Enregistre d'abord tes modifications.",
+  "Test the connections": "Tester les connexions",
+  "The layout did not answer the test. Check that its container runs.": "La vue n'a pas répondu au test. Vérifie que son conteneur tourne.",
+  "Nothing to test yet. Add a service, save, then test again.": "Rien à tester pour l'instant. Ajoute un service, enregistre, puis teste à nouveau."
  },
  "patterns": [
   [

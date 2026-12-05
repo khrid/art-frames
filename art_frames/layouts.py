@@ -218,6 +218,8 @@ class Manifest(Model):
     settings: list[Setting] = Field(default_factory=list, max_length=30)
     display_settings: list[DisplaySetting] = Field(default_factory=list, max_length=10)
     presets: list[Preset] = Field(default_factory=list, max_length=6)
+    # Fork: the layout answers GET /__check with its connection tests; the layout page shows a Test button.
+    check: bool = False
 
     @model_validator(mode="after")
     def valid_paths_and_keys(self):

@@ -98,3 +98,30 @@ def test_the_layout_page_picks_a_background_per_tv(site, image_bytes):  # noqa: 
     scope = next(iter(app.extensions["configs"].load().app_settings))
     assert app.extensions["configs"].load().app_settings[scope]["art_id"] == art_id
     assert f'value="{art_id}" selected' in client.get("/layouts/morning", headers=auth()).text
+
+
+def test_the_connection_test_button_shows_each_result(site, monkeypatch):  # noqa: F811
+    from test_web import auth, csrf
+
+    from art_frames import site_service
+
+    app, client, _ = site
+    manifest = app.extensions["configs"].root.parent / "sites" / "installed" / "layout.json"
+    if not manifest.exists():
+        manifest = next((app.extensions["configs"].root.parent / "sites").rglob("layout.json"))
+    data = json.loads(manifest.read_text())
+    data["check"] = True
+    manifest.write_text(json.dumps(data))
+    calls = []
+
+    def answer(endpoint, path, context=None):
+        calls.append(path)
+        return "application/json", json.dumps({"results": [{"name": "Sonarr", "ok": True, "detail": "connected, v4.0"},
+                                                            {"name": "Radarr", "ok": False, "detail": "API key refused"}]}).encode()
+
+    monkeypatch.setattr(site_service, "request", answer)
+    page = client.get(f"/layouts/{data['id']}", headers=auth()).text
+    assert "Test the connections" in page
+    done = client.post(f"/layouts/{data['id']}/check", headers=auth(), data={"csrf": csrf(client)}, follow_redirects=True)
+    assert calls == ["/__check"]
+    assert "Sonarr: connected, v4.0" in done.text and "Radarr: API key refused" in done.text
