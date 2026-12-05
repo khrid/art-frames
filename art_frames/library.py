@@ -19,6 +19,12 @@ from . import themes
 from .config import private_write
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
+# Fork: works this wide fill a 16:9 screen once cropped, losing at most about 15% of the picture.
+SCREEN_RATIOS = (1.5, 2.1)
+
+
+def screen_format(ratio) -> bool:
+    return SCREEN_RATIOS[0] <= (ratio or 0) <= SCREEN_RATIOS[1]
 SIZE = (3840, 2160)
 
 
@@ -107,6 +113,15 @@ class Library:
                 db.execute("ALTER TABLE artwork ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
             if "tags_edited" not in columns:
                 db.execute("ALTER TABLE artwork ADD COLUMN tags_edited INTEGER NOT NULL DEFAULT 0")
+            if "ratio" not in columns:  # width / height of the original
+                db.execute("ALTER TABLE artwork ADD COLUMN ratio REAL NOT NULL DEFAULT 0")
+            for row in db.execute("SELECT id FROM artwork WHERE ratio=0").fetchall():
+                try:
+                    with Image.open(self.path_for(row["id"], "original")) as original:
+                        db.execute("UPDATE artwork SET ratio=? WHERE id=?",
+                                   (round(original.width / original.height, 4), row["id"]))
+                except (OSError, ValueError, ZeroDivisionError):
+                    continue
             for row in db.execute("SELECT id,title,artist,tags FROM artwork WHERE tags_edited=0").fetchall():
                 # New title rules add tags; tags from Wikidata or a collection stay.
                 found = themes.text(themes.tags_for(row["title"], row["artist"]) | themes.parse(row["tags"]))
@@ -148,6 +163,16 @@ class Library:
             db.execute("UPDATE artwork SET tags=? WHERE id=?",
                        (themes.text(themes.parse(row["tags"]) | themes.parse(tags)), art_id))
 
+    def fill_screen(self):
+        """Works of the TV's format that still show whole, with borders, now fill the screen. Returns how many."""
+        with self.connection() as db:
+            rows = [dict(row) for row in db.execute(
+                "SELECT * FROM artwork WHERE fit='contain' AND ratio BETWEEN ? AND ?", SCREEN_RATIOS)]
+        for art in rows:
+            self.update(art["id"], selected=bool(art["selected"]), fit="crop", x=art["focal_x"], y=art["focal_y"],
+                        zoom=art["zoom"], mat_width=0.0, mat_color=art["mat_color"])
+        return len(rows)
+
     def path_for(self, art_id: str, variant="display") -> Path:
         # Never interpolate arbitrary browser paths into filesystem operations.
         normalized = str(uuid.UUID(art_id))
@@ -188,14 +213,16 @@ class Library:
         output = io.BytesIO()
         image.save(output, "JPEG", quality=95)  # drops EXIF and other embedded metadata
         private_write(self.path_for(art_id, "original"), output.getvalue())
-        self._render(art_id, image, "contain", 0.5, 0.5)
+        ratio = round(image.width / image.height, 4)
+        fit = "crop" if screen_format(ratio) else "contain"  # fork: a work of the TV's format fills the screen
+        self._render(art_id, image, fit, 0.5, 0.5)
         try:
             with self.connection() as db:
                 db.execute(
-                    """INSERT INTO artwork(id,title,artist,year,source,source_id,source_url,rights,tags)
-                              VALUES (?,?,?,?,?,?,?,?,?)""",
+                    """INSERT INTO artwork(id,title,artist,year,source,source_id,source_url,rights,tags,ratio,fit)
+                              VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
                     (art_id, title.strip(), artist, year, source, source_id, source_url, rights,
-                     themes.text(themes.tags_for(title, artist) | themes.parse(tags))),
+                     themes.text(themes.tags_for(title, artist) | themes.parse(tags)), ratio, fit),
                 )
         except Exception:
             for variant in ("original", "display", "thumb", "plain"):
@@ -330,6 +357,8 @@ class Library:
             ).fetchall()
             if not candidates:
                 return None
+            if (picks or {}).get("screen_only"):  # fork: only works that fill the screen
+                candidates = [row for row in candidates if screen_format(row["ratio"])] or candidates
             current = _season(day) if (picks or {}).get("seasonal") else None
             wanted = set((picks or {}).get("themes") or ())
             # Never a blank screen: when no work fits the themes and season, all selected works stay possible.

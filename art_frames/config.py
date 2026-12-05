@@ -478,6 +478,7 @@ class Art(Model):
     # Fork: keep to some themes (empty: all works), and favour works of the season.
     themes: list[str] = Field(default_factory=list)
     seasonal: bool = False
+    screen_only: bool = False  # only works of the TV's format (wide, near 16:9)
     _time = field_validator("change_at")(clock)
 
     @field_validator("themes")
@@ -487,7 +488,7 @@ class Art(Model):
         return [item for item in dict.fromkeys(value) if item in THEMES or item == OTHER]
 
     def picks(self):
-        return {"themes": list(self.themes), "seasonal": self.seasonal}
+        return {"themes": list(self.themes), "seasonal": self.seasonal, "screen_only": self.screen_only}
 
 
 class Television(Model):

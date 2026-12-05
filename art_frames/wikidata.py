@@ -153,6 +153,7 @@ def record(entity, painters, info, *, today=None):
         "source_url": f"https://www.wikidata.org/wiki/{quote(item_id)}",
         "rights": RIGHTS,
         "tags": themes.text(themes.tags_for(title, ", ".join(names), subjects)),
+        "ratio": round(width / int(info["height"]), 4) if info.get("height") else None,
     }
 
 

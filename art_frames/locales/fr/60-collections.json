@@ -46,7 +46,17 @@
   "No new work was found. Try another collection.": "Aucune nouvelle œuvre trouvée. Essaie une autre collection.",
   "The source could not be reached. Try again later.": "La source est injoignable. Réessaie plus tard.",
   "Unknown artist": "Artiste inconnu",
-  "Untitled": "Sans titre"
+  "Untitled": "Sans titre",
+  "Only works of the TV's format": "Seulement les œuvres au format de la TV",
+  "Wide works, close to 16:9, fill the screen with no border. Square and upright works stay in your artwork but are not picked. Collections then import only wide works.": "Les œuvres larges, proches du 16:9, remplissent l'écran sans bordure. Les œuvres carrées ou en hauteur restent dans ta collection mais ne sont plus choisies. Les collections n'importent alors que des œuvres larges.",
+  "Fill the screen with wide works I already have": "Faire remplir l'écran aux œuvres larges que j'ai déjà",
+  "The works could not be changed. Try again.": "Les œuvres n'ont pas pu être modifiées. Réessaie.",
+  "1 work now fills the screen.": "1 œuvre remplit maintenant l'écran.",
+  "TV format": "Format TV",
+  "Square": "Carrée",
+  "Upright": "En hauteur",
+  "Not wide enough": "Pas assez large",
+  "Panoramic": "Panoramique"
  },
  "patterns": [
   [
@@ -64,6 +74,10 @@
   [
    "{a:n} works",
    "{a} œuvres"
+  ],
+  [
+   "{a:n} works now fill the screen.",
+   "{a} œuvres remplissent maintenant l'écran."
   ]
  ]
 }

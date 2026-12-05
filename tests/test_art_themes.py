@@ -53,7 +53,7 @@ def test_keep_rules():
 def test_art_settings_keep_known_themes_only():
     art = Art(themes=["landscape", "nope", "landscape", "other"], seasonal=True)
     assert art.themes == ["landscape", "other"]
-    assert art.picks() == {"themes": ["landscape", "other"], "seasonal": True}
+    assert art.picks() == {"themes": ["landscape", "other"], "seasonal": True, "screen_only": False}
 
 
 # --- Library --------------------------------------------------------------------------------------
@@ -268,3 +268,57 @@ def test_tags_can_be_changed_and_settings_saved(tmp_path, image_bytes):
     assert saved.status_code in (200, 302)
     art = app.extensions["displays"].configs.load().art
     assert art.themes == ["landscape", "other"] and art.seasonal and "wikidata" in art.sources
+
+
+# --- TV format ------------------------------------------------------------------------------------
+
+def picture(width, height):
+    import io
+
+    from PIL import Image
+    stream = io.BytesIO()
+    Image.new("RGB", (width, height), "#668877").save(stream, "JPEG")
+    return stream.getvalue()
+
+
+def test_wide_works_fill_the_screen_and_others_keep_their_borders(library):
+    wide = library.get(library.add(picture(1920, 1080), title="Wide"))
+    square = library.get(library.add(picture(1000, 1000), title="Square"))
+    assert wide["fit"] == "crop" and wide["ratio"] == pytest.approx(1.7778, abs=1e-3)
+    assert square["fit"] == "contain" and square["ratio"] == 1
+
+
+def test_existing_works_get_their_format_and_can_fill_the_screen(library):
+    art_id = library.add(picture(1800, 1000), title="Older work")
+    with library.connection() as db:
+        db.execute("UPDATE artwork SET ratio=0, fit='contain', mat_width=0.05 WHERE id=?", (art_id,))
+    library = Library(library.root)
+    assert library.get(art_id)["ratio"] == pytest.approx(1.8)
+    assert library.fill_screen() == 1
+    art = library.get(art_id)
+    assert art["fit"] == "crop" and art["mat_width"] == 0
+    assert library.fill_screen() == 0
+
+
+def test_rotation_can_keep_to_the_tv_format(library):
+    wide = library.add(picture(1920, 1080), title="Wide")
+    library.add(picture(800, 1200), title="Upright")
+    picks = {"themes": [], "seasonal": False, "screen_only": True}
+    assert {library.choose(f"2026-08-{day:02}", picks=picks)["id"] for day in range(1, 8)} == {wide}
+
+
+def test_a_collection_keeps_to_the_tv_format(library):
+    rows = [{"source": "wikidata", "source_id": "Q1", "ratio": 1.0}, {"source": "wikidata", "source_id": "Q2", "ratio": 1.78},
+            {"source": "artic", "source_id": "3"}]
+    images = {"Q2": picture(1920, 1080), "3": picture(700, 1000)}
+    fake = FakeSources({("wikidata", "Ferdinand Hodler"): rows})
+
+    def add(lib, source, source_id):
+        fake.imported.append(source_id)
+        return lib.add(images[source_id], title=source_id, source=source, source_id=source_id)
+    hub = collections.Collections(library, search=fake.search, add=add, pick=lambda n: 0, screen_only=lambda: True)
+    hub.start("swiss", 6).join()
+    assert sorted(fake.imported) == ["3", "Q2"]  # Q1 is known to be square: not even downloaded
+    assert hub.status()["done"] == 1
+    upright = next(art for art in library.all() if art["source_id"] == "3")
+    assert upright["selected"] == 0  # its format was only known after download: kept, but not shown

@@ -11,6 +11,7 @@ import secrets
 import threading
 
 from . import sources, themes
+from .library import screen_format
 
 log = logging.getLogger(__name__)
 
@@ -49,8 +50,10 @@ SEARCHES = 14  # search calls per import at most
 
 
 class Collections:
-    def __init__(self, library, *, search=sources.search, add=sources.import_artwork, pick=secrets.randbelow):
+    def __init__(self, library, *, search=sources.search, add=sources.import_artwork, pick=secrets.randbelow,
+                 screen_only=lambda: False):
         self.library, self.search, self.add, self.pick = library, search, add, pick
+        self.screen_only = screen_only  # only works of the TV's format, from the Daily artwork settings
         self.lock = threading.Lock()
         self.state = {}
 
@@ -82,6 +85,7 @@ class Collections:
         _, _, tags, searches = COLLECTIONS[key]
         owned = {(art["source"], art["source_id"]) for art in self.library.all()}
         pages = {}  # (source, query, artist) -> last page, or None when it has no more
+        wide = self.screen_only()
         done = failed = 0
         try:
             for _turn in range(SEARCHES):
@@ -101,7 +105,8 @@ class Collections:
                     if page > 1:
                         found = self.search(source, query, page, artist=artist)
                 pages[chosen] = page if found.has_more else None
-                items = [item for item in found.items if (item["source"], item["source_id"]) not in owned]
+                items = [item for item in found.items if (item["source"], item["source_id"]) not in owned
+                         and not (wide and item.get("ratio") and not screen_format(item["ratio"]))]
                 for item in sorted(items, key=lambda _: self.pick(1000)):
                     if done >= count:
                         break
@@ -113,6 +118,10 @@ class Collections:
                         continue
                     owned.add((item["source"], item["source_id"]))
                     art = self.library.get(art_id)
+                    if wide and not screen_format(art.get("ratio")):  # its format was not known before
+                        self.library.update(art_id, selected=False, fit=art["fit"], x=art["focal_x"], y=art["focal_y"])
+                        failed += 1
+                        continue
                     if not art.get("tags_edited"):
                         self.library.add_tags(art_id, tags)
                     done += 1

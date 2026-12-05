@@ -23,6 +23,7 @@ sources = ["cleveland", "met", "artic", "smk", "wikidata"]
 # Fork: keep to some themes ([] = all works), and favour works of the season.
 themes = []
 seasonal = false
+screen_only = false # only works of the TV format (wide), which fill the screen
 
 [tv]
 ip = "" # Private LAN address, e.g. 192.168.1.50

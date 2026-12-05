@@ -84,7 +84,7 @@ from .displays import Displays
 from .env import env
 from .jobs import Job, Jobs, QueueFull
 from .layouts import REFRESH_CHOICES, apply_presets, display_values, preset_choice
-from .library import Library
+from .library import Library, screen_format
 from .network import FetchError
 from .reach import Reach, host_allowed
 from .sensor_control import SensorHub
@@ -932,7 +932,7 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         configs=configs, library=library, controller=controller, displays=displays, tv_discovery=TVDiscovery(), jobs=jobs,
         auth=signin, reach=reach, updates=updates,
         autobackup=AutoBackups(root, lambda: _backup_bytes(displays), forced=forced_setting(env("AUTO_BACKUP"))),
-        collections=Collections(library),
+        collections=Collections(library, screen_only=lambda: displays.configs.load().art.screen_only),
     )
     # The Sensor page and its control loop (sensor_web.py, sensor_control.py). __main__.py starts the loop.
     # sensor_web imports save_card from this module, so its blueprint is imported here, after this module loads.
@@ -2321,6 +2321,7 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
                      if (configs.root / "tv-photos" / f"{item['file']}.jpg").exists()]
         return render_template("gallery.html", artworks=library.all(), tv_photos=tv_photos,
                                tv_photos_read=photos.get("read_at", ""), labels=art_themes.LABELS,
+                               screen_format=screen_format,
                                themes_of=art_themes.parse)
 
     # Fork: ready-made collections, and the theme and season tags of each work.
@@ -3488,7 +3489,8 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
             "refresh": {"refresh": shared.site.refresh_minutes},
             "artwork": {"enabled": shared.art.enabled, "order": shared.art.order, "change_at": shared.art.change_at,
                         "sources": list(shared.art.sources), "supply": "art" in shared.site.providers,
-                        "themes": list(shared.art.themes), "seasonal": shared.art.seasonal},
+                        "themes": list(shared.art.themes), "seasonal": shared.art.seasonal,
+                        "screen_only": shared.art.screen_only},
             "website": {"path": shared.site.path, "entry": shared.site.entry,
                         "ready_selector": shared.site.ready_selector, "data": json.dumps(shared.site.data, indent=2)},
         }
@@ -3533,17 +3535,32 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         form = request.form
         values = {"enabled": "enabled" in form, "order": form.get("order", "shuffle"),
                   "change_at": form.get("change_at", ""), "sources": form.getlist("sources"),
-                  "supply": "supply" in form, "themes": form.getlist("themes"), "seasonal": "seasonal" in form}
+                  "supply": "supply" in form, "themes": form.getlist("themes"), "seasonal": "seasonal" in form,
+                  "screen_only": "screen_only" in form}
 
         def change(raw):
             raw["art"].update(enabled=values["enabled"], order=values["order"], change_at=values["change_at"],
-                              sources=values["sources"], themes=values["themes"], seasonal=values["seasonal"])
+                              sources=values["sources"], themes=values["themes"], seasonal=values["seasonal"],
+                              screen_only=values["screen_only"])
             if "supply_shown" in form:  # only a website without installed layouts asks for artwork itself
                 raw["site"]["providers"] = ["art"] if values["supply"] else []
         def message():
             art = displays.configs.load().art
             return f"Saved. The next artwork comes at {clock(art.change_at)}." if art.enabled else "Saved."
         return save_household("artwork", values, change, message=message)
+
+    @app.post("/household/artwork/fill")
+    def fill_screen():
+        """Fork: works of the TV's format that still show with borders fill the screen from now on."""
+        try:
+            count = displays.get("main").library.fill_screen()
+        except Exception as error:
+            app.logger.warning("Fill screen failed: %s", failure(error))
+            flash("The works could not be changed. Try again.", "card-artwork:error")
+        else:
+            flash(f"{count} works now fill the screen." if count != 1 else "1 work now fills the screen.",
+                  "card-artwork:success")
+        return redirect(url_for("household", _anchor="artwork"))
 
     @app.post("/household/website")
     def save_website():

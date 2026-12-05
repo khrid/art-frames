@@ -33,12 +33,17 @@
   {% if not household_apps %}<input type="hidden" name="supply_shown" value="1"><label class="check"><input type="checkbox" class="switch" name="supply" {% if cards.artwork.supply %}checked{% endif %}>Show the daily artwork on your TVs</label>{% endif %}
   <label class="check"><input type="checkbox" class="switch" name="enabled" {% if cards.artwork.enabled %}checked{% endif %}>{{ 'Show daily artwork on your TVs' if household_apps else 'Pick a new artwork each day' }}</label>
   <div class="form-grid"><label>Order<select name="order"><option value="shuffle" {% if cards.artwork.order == 'shuffle' %}selected{% endif %}>Shuffle</option><option value="sequential" {% if cards.artwork.order == 'sequential' %}selected{% endif %}>In order</option></select></label><label>New day starts at<input type="time" name="change_at" value="{{ cards.artwork.change_at }}" required></label></div>
+  <label class="check"><input type="checkbox" class="switch" name="screen_only" {% if cards.artwork.screen_only %}checked{% endif %}>Only works of the TV's format</label>
+  <p class="small">Wide works, close to 16:9, fill the screen with no border. Square and upright works stay in your artwork but are not picked. Collections then import only wide works.</p>
+  <p><button class="button outline sm" type="submit" form="fill-screen">Fill the screen with wide works I already have</button></p>
   <label class="check"><input type="checkbox" class="switch" name="seasonal" {% if cards.artwork.seasonal %}checked{% endif %}>Favour works of the season</label>
   <p class="small">Snow in winter, blossom in spring, Nativities from December to Epiphany. Works of another season wait for theirs.</p>
   <details id="art-themes" {% if cards.artwork.themes %}open{% endif %}><summary>Themes{% if cards.artwork.themes %} · {{ cards.artwork.themes | length }}{% endif %}</summary><p class="small">Pick only works of these themes. None ticked: all works.</p><div class="tag-choices">{% for item in theme_choices %}<label class="check"><input type="checkbox" name="themes" value="{{ item.key }}" {% if item.key in cards.artwork.themes %}checked{% endif %}>{{ item.label }}</label>{% endfor %}</div></details>
   <details id="museum-sources" {% if errors.get('artwork') %}open{% endif %}><summary>Museums for Find art</summary>{% for key, label in providers.items() %}<label class="check"><input type="checkbox" name="sources" value="{{ key }}" {% if key in cards.artwork.sources %}checked{% endif %}>{{ label }}</label>{% endfor %}</details>
   {% endif %}
 {% endcall %}
+
+<form id="fill-screen" method="post" action="{{ url_for('fill_screen') }}" hidden><input type="hidden" name="csrf" value="{{ csrf }}"></form>
 
 {% call fold_card('website', 'Advanced', ('Ready selector and page data. For custom websites.' if household_apps else 'Website folder, ready selector and page data. For custom websites.'), open=errors.get('website') or panel_notes('card-website'), action_label='Open') %}
   {{ card_notes('website', errors.get('website')) }}

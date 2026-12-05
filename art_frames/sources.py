@@ -114,6 +114,13 @@ def _smk(data):
     }
 
 
+def _ratio(width, height):
+    try:
+        return round(float(width) / float(height), 4) if width and height else None
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
 def _id(value):
     result = int(value)
     if result <= 0:
@@ -166,6 +173,7 @@ def artwork(source: str, object_id):
             "thumb": base + "!640,640/0/default.jpg",
             "source_url": f"https://www.artic.edu/artworks/{object_id}",
             "rights": "Public domain · Art Institute of Chicago (CC0)",
+            "ratio": _ratio((data.get("thumbnail") or {}).get("width"), (data.get("thumbnail") or {}).get("height")),
         }
     raise ValueError("Unknown museum")
 
@@ -277,4 +285,5 @@ def import_artwork(library, source: str, object_id):
              "wikidata": wikidata.HOSTS}[source]
     image = fetch(item.pop("image"), hosts=hosts)
     item.pop("thumb", None)
+    item.pop("ratio", None)
     return library.add(image, **item)
