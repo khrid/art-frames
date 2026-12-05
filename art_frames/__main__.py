@@ -98,6 +98,9 @@ def main():
         updates = app.extensions["updates"]
         updates.start()
         atexit.register(updates.stop)
+        autobackup = app.extensions["autobackup"]
+        autobackup.start()
+        atexit.register(autobackup.stop)
     signin = app.extensions["auth"]
     code = auth.show_code(signin.code) if not args.demo and signin.mode == "setup" else None
     print(where.banner(code, qr_code=sys.stdout.isatty()), flush=True)

@@ -612,7 +612,7 @@ def test_the_server_page_has_one_footer_per_card(tmp_path):
     app.extensions["auth"].set_password(NEW_PASSWORD, NEW_PASSWORD, setup=True)
     page = app.test_client().get("/server", headers=basic(NEW_PASSWORD, user="art-frames")).text
     cards = re.findall(r'<section class="card settings-panel" id="([a-z]+)"', page)
-    assert cards == ["address", "password", "signout", "updates", "export", "backup"]
+    assert cards == ["address", "password", "signout", "updates", "export", "autobackup", "backup"]
     for body in re.findall(r'<section class="card settings-panel".*?</section>', page, re.S):
         assert body.count('class="card-footer') <= 1
     assert 'name="current"' in page

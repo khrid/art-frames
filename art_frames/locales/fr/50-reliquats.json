@@ -73,7 +73,17 @@
   "Plain frame: no artwork is included yet.": "Cadre uni : aucune œuvre n'est encore incluse.",
   "Plain frame: daily artwork is off.": "Cadre uni : l'œuvre du jour est désactivée.",
   "Settings here apply to every TV. Each TV's schedule decides when a layout shows.": "Les réglages ici s'appliquent à toutes les TV. Le planning de chaque TV décide quand une vue s'affiche.",
-  "needs setup": "à configurer"
+  "needs setup": "à configurer",
+  "Automatic backups": "Sauvegardes automatiques",
+  "Once a week, Art Frames saves a backup in its data folder.": "Une fois par semaine, Art Frames enregistre une sauvegarde dans son dossier de données.",
+  "Save a backup every week": "Enregistrer une sauvegarde chaque semaine",
+  "ART_FRAMES_AUTO_BACKUP sets this switch.": "ART_FRAMES_AUTO_BACKUP fixe ce réglage.",
+  "ART_FRAMES_AUTO_BACKUP sets this switch. Change it there.": "ART_FRAMES_AUTO_BACKUP fixe ce réglage. Modifie-le là.",
+  "The last automatic backup failed.": "La dernière sauvegarde automatique a échoué.",
+  "No automatic backup yet.": "Aucune sauvegarde automatique pour l'instant.",
+  "Back up now": "Sauvegarder maintenant",
+  "Backup saved.": "Sauvegarde enregistrée.",
+  "The backup failed. See the log.": "La sauvegarde a échoué. Consulte le journal."
  },
  "patterns": [
   [
@@ -251,6 +261,10 @@
   [
    "Show {a} at set times, {b}.",
    "Afficher {a} à heures fixes, {b}."
+  ],
+  [
+   "The files include private values. Art Frames keeps the {a:n} newest in the backups folder.",
+   "Les fichiers contiennent les valeurs privées. Art Frames garde les {a} plus récentes dans le dossier backups."
   ]
  ]
 }

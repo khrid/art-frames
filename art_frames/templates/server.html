@@ -81,6 +81,21 @@
   </form>
 {% endcall %}
 
+{% call card('autobackup', 'Automatic backups', 'Once a week, Art Frames saves a backup in its data folder.') %}
+  <form method="post" action="{{ url_for('server.save_autobackup') }}#autobackup" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="check"><input type="checkbox" name="on" {% if autobackup.enabled %}checked{% endif %} {% if autobackup.forced %}disabled{% endif %}>Save a backup every week</label>
+    {% if autobackup.forced %}<p class="small">ART_FRAMES_AUTO_BACKUP sets this switch.</p>{% endif %}
+    {% if errors.autobackup %}<p class="error">{{ errors.autobackup }}</p>{% endif %}
+    <p class="small">The files include private values. Art Frames keeps the {{ autobackup.keep }} newest in the backups folder.</p>
+    {% if autobackup.failed %}<p class="error">The last automatic backup failed.</p>{% endif %}
+    {% if autobackup.files %}<ul class="backup-list">{% for item in autobackup.files %}
+      <li><a href="{{ url_for('server.download_autobackup', name=item.name) }}">{{ item.when.strftime('%d.%m.%Y %H:%M') }}</a> <span class="small">{{ (item.size / 1024) | round(1) }} KB</span></li>{% endfor %}</ul>
+    {% else %}<p class="small">No automatic backup yet.</p>{% endif %}
+    <div class="card-footer">{% if not autobackup.forced %}<button class="button" type="submit">Save</button>{% endif %}
+      <button class="button outline" type="submit" formaction="{{ url_for('server.run_autobackup') }}#autobackup">Back up now</button></div>
+  </form>
+{% endcall %}
+
 {% call card('backup', 'Import settings', 'Bring your settings back from a backup file.') %}
   <form method="post" action="{{ url_for('server.import_settings') }}#backup" enctype="multipart/form-data" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Backup file<input type="file" name="backup" accept=".zip,application/zip" required></label>

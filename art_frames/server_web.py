@@ -54,7 +54,7 @@ def page(errors=None, code=200):
     signin = _ext("auth")
     return render_template(
         "server.html", address=address_view(), password_mode=signin.mode, minimum=auth.MINIMUM,
-        updates=_ext("updates").view(), errors=errors or {},
+        updates=_ext("updates").view(), autobackup=_ext("autobackup").view(), errors=errors or {},
     ), code
 
 
@@ -113,6 +113,33 @@ def check_updates():
     else:
         flash("Art Frames could not reach GitHub. It tries again tomorrow.", "card-updates:error")
     return redirect(url_for("server.server_page", _anchor="updates"))
+
+
+@pages.post("/server/autobackup")
+def save_autobackup():
+    try:
+        _ext("autobackup").set_enabled(request.form.get("on") == "on")
+    except ValueError as error:
+        return page({"autobackup": str(error)}, 400)
+    flash("Saved.", "card-autobackup:success")
+    return redirect(url_for("server.server_page", _anchor="autobackup"))
+
+
+@pages.post("/server/autobackup/run")
+def run_autobackup():
+    if _ext("autobackup").run():
+        flash("Backup saved.", "card-autobackup:success")
+    else:
+        flash("The backup failed. See the log.", "card-autobackup:error")
+    return redirect(url_for("server.server_page", _anchor="autobackup"))
+
+
+@pages.get("/server/autobackup/<name>")
+def download_autobackup(name):
+    path = _ext("autobackup").file(name)
+    if path is None:
+        return "Not found", 404
+    return send_file(path, mimetype="application/zip", as_attachment=True, download_name=name)
 
 
 @pages.post("/server/export")

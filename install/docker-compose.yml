@@ -59,12 +59,13 @@ services:
       ART_FRAMES_LAYOUT_ID: morning
       ART_FRAMES_LAYOUT_CONFIG_ID: morning
       # The other layouts, as "<id>=<settings folder>". Each has a folder in /run/dayframe-layouts/apps.
-      ART_FRAMES_APPS: news=news weather=weather media=media
+      ART_FRAMES_APPS: news=news weather=weather media=media guests=guests
       ART_FRAMES_SITES_DIR: /run/dayframe-layouts
       ART_FRAMES_APPS_SOCKET_DIR: /run/dayframe-layouts/apps
       ART_FRAMES_LOG_LEVEL: INFO
       # Optional: ART_FRAMES_MDNS: "0" turns off the art-frames.local name.
       # Optional: ART_FRAMES_UPDATE_CHECK: "0" turns off the daily "Update available" check.
+      # Optional: ART_FRAMES_AUTO_BACKUP: "0" turns off the weekly backup in the data volume (folder backups).
     volumes:
       - data:/data
       - render-ipc:/run/dayframe-renderer:ro
@@ -73,12 +74,14 @@ services:
       - layout-news-settings:/data/layout-settings/news
       - layout-weather-settings:/data/layout-settings/weather
       - layout-media-settings:/data/layout-settings/media
+      - layout-guests-settings:/data/layout-settings/guests
       - layout-morning-ipc:/run/dayframe-site:ro
       - layout-news-ipc:/run/dayframe-layouts/apps/news:ro
       - layout-weather-ipc:/run/dayframe-layouts/apps/weather:ro
       - layout-media-ipc:/run/dayframe-layouts/apps/media:ro
+      - layout-guests-ipc:/run/dayframe-layouts/apps/guests:ro
     # Start the layouts first: their images set the owner of the new settings volumes.
-    depends_on: [renderer, layout-morning, layout-news, layout-weather, layout-media]
+    depends_on: [renderer, layout-morning, layout-news, layout-weather, layout-media, layout-guests]
     stop_grace_period: 30s
 
   # Turns a web page into the picture for the TV. No network.
@@ -145,6 +148,19 @@ services:
       - layout-media-settings:/site-config:ro
       - layout-media-state:/site-state
 
+  # The guest Wi-Fi QR code. Draws everything itself: no network at all.
+  layout-guests:
+    <<: *hardening
+    image: ghcr.io/khrid/art-frames-layout-guests:${ART_FRAMES_LAYOUTS_VERSION:-latest}
+    network_mode: none
+    mem_limit: 256m
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    volumes:
+      - layout-guests-ipc:/run/dayframe-site
+      - layout-guests-settings:/site-config:ro
+      - layout-guests-state:/site-state
+
 volumes:
   data:
   render-ipc:
@@ -160,3 +176,6 @@ volumes:
   layout-media-ipc:
   layout-media-settings:
   layout-media-state:
+  layout-guests-ipc:
+  layout-guests-settings:
+  layout-guests-state:

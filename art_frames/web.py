@@ -57,6 +57,7 @@ from . import (
 )
 from .activity import view as activity_lines
 from .activity import when as activity_time
+from .autobackup import AutoBackups
 from .config import (
     DAY_FULL_NAMES,
     DAY_KEYS,
@@ -168,7 +169,8 @@ PAGE_OF = {
     **dict.fromkeys(("sensors.find", "sensors.connect", "sensors.save_readings", "sensors.save_control",
                      "sensors.save_point", "sensors.switch", "sensors.save_away", "sensors.resume", "sensors.remove"),
                     "sensors.sensor_page"),
-    **dict.fromkeys(("server.change_password", "server.save_updates", "server.check_updates", "server.import_settings"),
+    **dict.fromkeys(("server.change_password", "server.save_updates", "server.check_updates", "server.import_settings",
+                     "server.save_autobackup", "server.run_autobackup"),
                     "server.server_page"),
 }
 
@@ -868,6 +870,11 @@ def no_network():
     raise RuntimeError("Tests and the demo never call GitHub")
 
 
+def _backup_bytes(displays):
+    from . import backup
+    return backup.export(displays.configs.root, displays.configs, apps.usable(displays.configs.load()), private=True)
+
+
 def create_app(root: Path, *, config_path=None, password=None, demo=False, testing=False, reach=None, updates=None):
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     # A password file must be long. Without one, auth.json holds the password, or first-run setup makes it.
@@ -922,6 +929,7 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
     app.extensions.update(
         configs=configs, library=library, controller=controller, displays=displays, tv_discovery=TVDiscovery(), jobs=jobs,
         auth=signin, reach=reach, updates=updates,
+        autobackup=AutoBackups(root, lambda: _backup_bytes(displays), forced=forced_setting(env("AUTO_BACKUP"))),
     )
     # The Sensor page and its control loop (sensor_web.py, sensor_control.py). __main__.py starts the loop.
     # sensor_web imports save_card from this module, so its blueprint is imported here, after this module loads.
