@@ -15,12 +15,20 @@ from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw, ImageOps
 
-from . import themes
+from . import smartcrop, themes
 from .config import private_write
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
 # Fork: works this wide fill a 16:9 screen once cropped, losing at most about 15% of the picture.
 SCREEN_RATIOS = (1.5, 2.1)
+
+
+def _window(size, fit, zoom, mat_width):
+    """The part of the image the screen shows, as fractions of its width and height."""
+    border = round(SIZE[1] * mat_width)
+    inner = (SIZE[0] - 2 * border, SIZE[1] - 2 * border)
+    scale, _ = _art_geometry(size, fit, zoom, border)
+    return min(1.0, inner[0] / scale / size[0]), min(1.0, inner[1] / scale / size[1])
 
 
 def screen_format(ratio) -> bool:
@@ -113,6 +121,9 @@ class Library:
                 db.execute("ALTER TABLE artwork ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
             if "tags_edited" not in columns:
                 db.execute("ALTER TABLE artwork ADD COLUMN tags_edited INTEGER NOT NULL DEFAULT 0")
+            if "focal_manual" not in columns:  # fork: focal point set by hand; the smart crop leaves it alone
+                db.execute("ALTER TABLE artwork ADD COLUMN focal_manual INTEGER NOT NULL DEFAULT 0")
+                db.execute("UPDATE artwork SET focal_manual=1 WHERE focal_x!=0.5 OR focal_y!=0.5")
             if "ratio" not in columns:  # width / height of the original
                 db.execute("ALTER TABLE artwork ADD COLUMN ratio REAL NOT NULL DEFAULT 0")
             for row in db.execute("SELECT id FROM artwork WHERE ratio=0").fetchall():
@@ -166,12 +177,36 @@ class Library:
     def fill_screen(self):
         """Works of the TV's format that still show whole, with borders, now fill the screen. Returns how many."""
         with self.connection() as db:
-            rows = [dict(row) for row in db.execute(
-                "SELECT * FROM artwork WHERE fit='contain' AND ratio BETWEEN ? AND ?", SCREEN_RATIOS)]
-        for art in rows:
-            self.update(art["id"], selected=bool(art["selected"]), fit="crop", x=art["focal_x"], y=art["focal_y"],
-                        zoom=art["zoom"], mat_width=0.0, mat_color=art["mat_color"])
-        return len(rows)
+            ids = [row[0] for row in db.execute(
+                "SELECT id FROM artwork WHERE fit='contain' AND ratio BETWEEN ? AND ?", SCREEN_RATIOS)]
+        for art_id in ids:
+            self.autofocus(art_id, fit="crop", mat_width=0.0, keep_manual=True)
+        return len(ids)
+
+    def autofocus(self, art_id, *, fit=None, mat_width=None, keep_manual=False):
+        """Fork: the smart crop places the focal point. Without keep_manual, a hand-set point is replaced."""
+        with self.presentation_lock:
+            art = self.get(art_id)
+            fit = fit or art["fit"]
+            mat_width = art["mat_width"] if mat_width is None else mat_width
+            x, y = art["focal_x"], art["focal_y"]
+            if fit == "crop" and not (keep_manual and art["focal_manual"]):
+                with Image.open(self.path_for(art_id, "original")) as original:
+                    x, y = smartcrop.focal(original, _window(original.size, fit, art["zoom"], mat_width))
+            self._update(art_id, selected=bool(art["selected"]), fit=fit, x=x, y=y, zoom=art["zoom"],
+                         mat_width=mat_width, mat_color=art["mat_color"])
+            if not keep_manual:
+                with self.connection() as db:
+                    db.execute("UPDATE artwork SET focal_manual=0 WHERE id=?", (art_id,))
+            return x, y
+
+    def refocus(self):
+        """The smart crop for every work that fills the screen, except focal points set by hand. Returns how many."""
+        with self.connection() as db:
+            ids = [row[0] for row in db.execute("SELECT id FROM artwork WHERE fit='crop' AND focal_manual=0")]
+        for art_id in ids:
+            self.autofocus(art_id, keep_manual=True)
+        return len(ids)
 
     def path_for(self, art_id: str, variant="display") -> Path:
         # Never interpolate arbitrary browser paths into filesystem operations.
@@ -215,14 +250,16 @@ class Library:
         private_write(self.path_for(art_id, "original"), output.getvalue())
         ratio = round(image.width / image.height, 4)
         fit = "crop" if screen_format(ratio) else "contain"  # fork: a work of the TV's format fills the screen
-        self._render(art_id, image, fit, 0.5, 0.5)
+        x, y = smartcrop.focal(image, _window(image.size, fit, 1.0, 0.0)) if fit == "crop" else (0.5, 0.5)
+        self._render(art_id, image, fit, x, y)
         try:
             with self.connection() as db:
                 db.execute(
-                    """INSERT INTO artwork(id,title,artist,year,source,source_id,source_url,rights,tags,ratio,fit)
-                              VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                    """INSERT INTO artwork(id,title,artist,year,source,source_id,source_url,rights,tags,ratio,fit,
+                                           focal_x,focal_y)
+                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (art_id, title.strip(), artist, year, source, source_id, source_url, rights,
-                     themes.text(themes.tags_for(title, artist) | themes.parse(tags)), ratio, fit),
+                     themes.text(themes.tags_for(title, artist) | themes.parse(tags)), ratio, fit, x, y),
                 )
         except Exception:
             for variant in ("original", "display", "thumb", "plain"):
@@ -271,12 +308,15 @@ class Library:
         return path.read_bytes()
 
     def update(self, art_id, *, selected: bool, fit: str, x: float, y: float, zoom: float | None = None,
-               mat_width: float | None = None, mat_color: str | None = None):
+               mat_width: float | None = None, mat_color: str | None = None, manual=False):
+        """manual: the user moved the focal point (fork), so the smart crop leaves it from now on."""
         with self.presentation_lock:
-            return self._update(art_id, selected=selected, fit=fit, x=x, y=y, zoom=zoom, mat_width=mat_width, mat_color=mat_color)
+            return self._update(art_id, selected=selected, fit=fit, x=x, y=y, zoom=zoom, mat_width=mat_width,
+                                mat_color=mat_color, manual=manual)
 
-    def _update(self, art_id, *, selected, fit, x, y, zoom, mat_width, mat_color):
+    def _update(self, art_id, *, selected, fit, x, y, zoom, mat_width, mat_color, manual=False):
         current = self.get(art_id)
+        moved = manual and (abs(x - current["focal_x"]) > 1e-3 or abs(y - current["focal_y"]) > 1e-3)
         zoom = current["zoom"] if zoom is None else zoom
         mat_width = current["mat_width"] if mat_width is None else mat_width
         mat_color = current["mat_color"] if mat_color is None else mat_color
@@ -290,8 +330,9 @@ class Library:
         self.path_for(art_id, "plain").unlink(missing_ok=True)  # stale framing
         with self.connection() as db:
             db.execute(
-                "UPDATE artwork SET selected=?,fit=?,focal_x=?,focal_y=?,zoom=?,mat_width=?,mat_color=? WHERE id=?",
-                (selected, fit, x, y, zoom, mat_width, mat_color, art_id),
+                "UPDATE artwork SET selected=?,fit=?,focal_x=?,focal_y=?,zoom=?,mat_width=?,mat_color=?,"
+                "focal_manual=CASE WHEN ? THEN 1 ELSE focal_manual END WHERE id=?",
+                (selected, fit, x, y, zoom, mat_width, mat_color, moved, art_id),
             )
             key = "art_revision:" + art_id
             row = db.execute("SELECT value FROM state WHERE key=?", (key,)).fetchone()

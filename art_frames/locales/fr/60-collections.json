@@ -56,7 +56,13 @@
   "Square": "Carrée",
   "Upright": "En hauteur",
   "Not wide enough": "Pas assez large",
-  "Panoramic": "Panoramique"
+  "Panoramic": "Panoramique",
+  "Focal point set by you.": "Point focal réglé par toi.",
+  "Focal point placed by the smart crop.": "Point focal placé par le recadrage intelligent.",
+  "Smart crop →": "Recadrage intelligent →",
+  "Reframe them with the smart crop": "Les recadrer intelligemment",
+  "The smart crop keeps faces and detailed parts in the picture. Focal points you set by hand stay as they are.": "Le recadrage intelligent garde les visages et les parties détaillées dans l'image. Les points focaux réglés à la main ne bougent pas.",
+  "1 work reframed.": "1 œuvre recadrée."
  },
  "patterns": [
   [
@@ -78,6 +84,10 @@
   [
    "{a:n} works now fill the screen.",
    "{a} œuvres remplissent maintenant l'écran."
+  ],
+  [
+   "{a:n} works reframed.",
+   "{a} œuvres recadrées."
   ]
  ]
 }

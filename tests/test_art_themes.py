@@ -322,3 +322,49 @@ def test_a_collection_keeps_to_the_tv_format(library):
     assert hub.status()["done"] == 1
     upright = next(art for art in library.all() if art["source_id"] == "3")
     assert upright["selected"] == 0  # its format was only known after download: kept, but not shown
+
+
+# --- Smart crop -----------------------------------------------------------------------------------
+
+def scene(size, box, colour=(224, 172, 150)):
+    """A plain dark background with one detailed, skin-coloured patch: the part that matters."""
+    import io
+
+    from PIL import Image, ImageDraw
+    image = Image.new("RGB", size, (40, 52, 60))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse(box, fill=colour)
+    for offset in range(0, box[2] - box[0], 12):
+        draw.line((box[0] + offset, box[1], box[0] + offset, box[3]), fill=(120, 60, 50), width=3)
+    stream = io.BytesIO()
+    image.save(stream, "JPEG")
+    return stream.getvalue(), image
+
+
+def test_smart_crop_finds_the_subject():
+    from art_frames import smartcrop
+    _, wide = scene((3000, 1000), (2300, 300, 2700, 700))  # 3:1, subject on the right
+    x, y = smartcrop.focal(wide, (1777 / 3000, 1.0))
+    left = x * (3000 - 1777)
+    assert left <= 2300 and left + 1777 >= 2680 and y == 0.5  # the whole subject is in the picture
+    _, tall = scene((1000, 1500), (350, 100, 650, 400))  # upright, a face near the top
+    x, y = smartcrop.focal(tall, (1.0, 0.375))
+    top = y * (1500 - 562)
+    assert x == 0.5 and top <= 110 and top + 562 >= 390
+    _, plain = scene((1600, 900), (700, 350, 900, 550))  # already 16:9: nothing to choose
+    assert smartcrop.focal(plain, (1.0, 1.0)) == (0.5, 0.5)
+
+
+def test_new_wide_works_are_framed_and_hand_set_points_stay(library):
+    data, _ = scene((2000, 1000), (100, 300, 400, 700))  # 2:1, the subject on the left
+    art_id = library.add(data, title="Subject on the left")
+    art = library.get(art_id)
+    assert art["fit"] == "crop" and art["focal_x"] * 222 <= 115 and art["focal_manual"] == 0
+    library.update(art_id, selected=True, fit="crop", x=0.9, y=0.5, manual=True)
+    assert library.get(art_id)["focal_manual"] == 1
+    assert library.refocus() == 0  # a hand-set point is left alone
+    assert library.get(art_id)["focal_x"] == 0.9
+    library.autofocus(art_id)  # the button on the work replaces it
+    art = library.get(art_id)
+    assert art["focal_x"] * 222 <= 115 and art["focal_manual"] == 0
+    assert library.refocus() == 1

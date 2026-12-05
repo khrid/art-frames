@@ -2342,6 +2342,13 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
                   "Choose a collection and a number of works", "error")
         return redirect(url_for("collections_page"))
 
+    @app.post("/artwork/<art_id>/autofocus")
+    def artwork_autofocus(art_id):
+        def run():
+            library.autofocus(art_id)
+        flash(*saved(run, request.endpoint))
+        return redirect(url_for("gallery", _anchor=f"art-{art_id}"))
+
     @app.post("/artwork/<art_id>/tags")
     def artwork_tags(art_id):
         def run():
@@ -2427,6 +2434,7 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
                 zoom=float(request.form["zoom"]) if "zoom" in request.form else None,
                 mat_width=float(request.form["mat_width"]) if "mat_width" in request.form else None,
                 mat_color=request.form.get("mat_color"),
+                manual=True,
             )
         if request.accept_mimetypes.best == "application/json":
             try:
@@ -3560,6 +3568,18 @@ def create_app(root: Path, *, config_path=None, password=None, demo=False, testi
         else:
             flash(f"{count} works now fill the screen." if count != 1 else "1 work now fills the screen.",
                   "card-artwork:success")
+        return redirect(url_for("household", _anchor="artwork"))
+
+    @app.post("/household/artwork/refocus")
+    def refocus_all():
+        """Fork: the smart crop for every work that fills the screen, except focal points set by hand."""
+        try:
+            count = displays.get("main").library.refocus()
+        except Exception as error:
+            app.logger.warning("Smart crop failed: %s", failure(error))
+            flash("The works could not be changed. Try again.", "card-artwork:error")
+        else:
+            flash(f"{count} works reframed." if count != 1 else "1 work reframed.", "card-artwork:success")
         return redirect(url_for("household", _anchor="artwork"))
 
     @app.post("/household/website")
